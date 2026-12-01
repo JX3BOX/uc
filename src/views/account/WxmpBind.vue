@@ -132,3 +132,10 @@ export default {
     },
 };
 </script>
+
+<style scoped>
+/* iOS 微信会在小字号输入框聚焦时放大页面。 */
+:deep(.el-input__inner) {
+    font-size: 16px;
+}
+</style>
