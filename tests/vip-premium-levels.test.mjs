@@ -24,11 +24,14 @@ function setup({ experience = 0, loggedIn = true, getAsset } = {}) {
             getAsset: getAsset || (async () => ({ experience, points: 1000, pro_expire_date: "" })),
             getLevel: (exp) =>
                 Number(Object.keys(levels).find((level) => exp >= levels[level][0] && exp < levels[level][1])),
-            _isPRO: () => false,
+            _isPRO: (asset = {}) => Boolean(asset.was_pro) && new Date(asset.pro_expire_date) - new Date() > 0,
             toLogin: () => requests.push("login"),
         },
+        Present: {},
+        ArrowRight: {},
         Privilege: {},
         Premium: {},
+        GiftCardDialog: {},
         simple_header: {},
         showDate: (date) => date,
         getItem: async (id) => {
@@ -195,4 +198,63 @@ test("failed purchase does not extend expiry", async () => {
     await assert.rejects(page.exchangePremium(), /Payment failed/);
     assert.equal(page.asset.pro_expire_date, "");
     assert.equal(page.pendingExpireDate, "");
+});
+
+test("expired or inactive memberships do not display as active in premiumData", async () => {
+    const expired = setup({
+        getAsset: async () => ({
+            experience: 3600,
+            points: 1000,
+            was_pro: 1,
+            pro_expire_date: "2026-06-02T00:00:00.000Z",
+        }),
+    });
+    await expired.page.initializeExchange();
+    assert.equal(expired.page.isPRO, false);
+    assert.equal(expired.page.premiumData.expireDate, "");
+
+    const neverActive = setup({
+        getAsset: async () => ({
+            experience: 3600,
+            points: 1000,
+            was_pro: 0,
+            pro_expire_date: "1970-02-02T16:00:00.000Z",
+        }),
+    });
+    await neverActive.page.initializeExchange();
+    assert.equal(neverActive.page.isPRO, false);
+    assert.equal(neverActive.page.premiumData.expireDate, "");
+
+    const activeDate = dayjs().add(10, "day").toISOString();
+    const active = setup({
+        getAsset: async () => ({
+            experience: 3600,
+            points: 1000,
+            was_pro: 1,
+            pro_expire_date: activeDate,
+        }),
+    });
+    await active.page.initializeExchange();
+    assert.equal(active.page.isPRO, true);
+    assert.equal(active.page.premiumData.expireDate, activeDate);
+});
+
+test("first-time exchange immediately displays active membership before asset sync completes", async () => {
+    const { page, component } = setup({
+        getAsset: async () => ({
+            experience: 3600,
+            points: 1000,
+            was_pro: 0,
+            pro_expire_date: "",
+        }),
+    });
+    await page.initializeExchange();
+    assert.equal(page.premiumData.expireDate, "");
+
+    page.refreshAssetAfterExchange = component.methods.refreshAssetAfterExchange.bind(page);
+    page.wait = async () => {};
+    await page.exchangePremium();
+    assert.equal(page.asset.was_pro, 1);
+    assert.equal(page.isPRO, true);
+    assert.equal(page.premiumData.expireDate, page.asset.pro_expire_date);
 });
