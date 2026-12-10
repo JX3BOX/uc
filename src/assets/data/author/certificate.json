@@ -1284,24 +1284,33 @@
             "rank": {
                 "type": "rank",
                 "style": {
-                    "fontName": "ALIMAMASHUHEITI-BOLD",
+                    "fontFamily": "sans-serif",
+                    "fontWeight": "bold",
+                    "emboss": {
+                        "highlight": "#FFFAF1",
+                        "edge": "#926543",
+                        "depth": 2,
+                        "shadowColor": "rgba(65, 38, 21, 0.85)",
+                        "shadowOffsetY": 2.5,
+                        "shadowBlur": 2.5
+                    },
                     "topThreeStyle": {
                         "textAlign": "center",
-                        "fontSize": 60,
-                        "letterSpacing": 16,
+                        "fontSize": 62,
+                        "letterSpacing": 41,
                         "maxWidth": 216,
                         "left": 640,
                         "top": 365,
-                        "color": "#FDEDC4"
+                        "color": "#FFE7BC"
                     },
                     "otherStyle": {
                         "textAlign": "center",
-                        "fontSize": 60,
-                        "letterSpacing": 16,
+                        "fontSize": 62,
+                        "letterSpacing": 41,
                         "maxWidth": 216,
                         "left": 640,
                         "top": 365,
-                        "color": "#FDEDC4",
+                        "color": "#FFE7BC",
                         "content": "百强"
                     }
                 }

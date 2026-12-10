@@ -190,8 +190,8 @@ async function loadFont(fontName, fontUrls) {
     return fontName;
 }
 
-function applyTextStyle(ctx, style, fontFamily) {
-    ctx.font = `${style.fontSize}px ${fontFamily || "Arial"}`;
+function applyTextStyle(ctx, style, fontFamily, fontWeight = "normal") {
+    ctx.font = `${fontWeight} ${style.fontSize}px ${fontFamily || "Arial"}`;
     ctx.letterSpacing = `${style.letterSpacing || 0}px`;
     ctx.textAlign = style.textAlign || "left";
     ctx.fillStyle = style.color || "#000000";
@@ -238,19 +238,46 @@ async function drawText(ctx, key, item, certificate, fontUrls) {
     }
 }
 
+function drawEmbossedRank(ctx, text, style, emboss) {
+    ctx.save();
+    if (ctx.measureText(text).width > style.maxWidth) ctx.letterSpacing = "0px";
+    const metrics = ctx.measureText(text);
+    const inkWidth = metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight;
+    const scale = inkWidth > style.maxWidth ? style.maxWidth / inkWidth : 1;
+    const pixelRatio = ctx.getTransform().d;
+    ctx.translate(style.left, style.top);
+    ctx.scale(scale, 1);
+    // 字距会在最后一个字后留下空白，按可见笔画居中奖章上的名次。
+    const x = (metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 2;
+    ctx.shadowColor = emboss.shadowColor;
+    ctx.shadowOffsetY = emboss.shadowOffsetY * pixelRatio;
+    ctx.shadowBlur = emboss.shadowBlur * pixelRatio;
+    ctx.fillStyle = emboss.edge;
+    ctx.fillText(text, x, emboss.depth);
+
+    ctx.shadowColor = "transparent";
+    const face = ctx.createLinearGradient(0, -metrics.actualBoundingBoxAscent, 0, metrics.actualBoundingBoxDescent);
+    face.addColorStop(0, emboss.highlight);
+    face.addColorStop(1, style.color);
+    ctx.fillStyle = face;
+    ctx.fillText(text, x, 0);
+    ctx.restore();
+}
+
 async function drawFontRank(ctx, item, translate, fontUrls) {
     const rank = Number(item.content);
     const style = rank <= 3 ? item.style.topThreeStyle : item.style.otherStyle;
     if (!style) throw new Error("证书排名文字样式缺失");
-    const family = await loadFont(item.style.fontName, fontUrls);
+    const family = item.style.fontFamily || (await loadFont(item.style.fontName, fontUrls));
     let content = style.content;
     if (rank === 1) content = translate("author.certificate.firstPlace");
     else if (rank === 2) content = translate("author.certificate.secondPlace");
     else if (rank === 3) content = translate("author.certificate.thirdPlace");
     else if (!content) content = translate("author.certificate.place", { rank: item.content });
 
-    applyTextStyle(ctx, style, family);
-    ctx.fillText(String(content), style.left, style.top, style.maxWidth);
+    applyTextStyle(ctx, style, family, item.style.fontWeight);
+    if (item.style.emboss) drawEmbossedRank(ctx, String(content), style, item.style.emboss);
+    else ctx.fillText(String(content), style.left, style.top, style.maxWidth);
     if (style.subFontStyle) {
         applyTextStyle(ctx, style.subFontStyle, family);
         ctx.fillText(
@@ -335,7 +362,7 @@ export async function renderCertificate({ canvas, template, certificate, resolve
     for (const [key, item] of Object.entries(template.element || {})) {
         if (!item?.style || item.hidden) continue;
         if (item.type === "rank") {
-            if (item.style.fontName) await drawFontRank(ctx, item, translate, fontUrls);
+            if (item.style.fontName || item.style.fontFamily) await drawFontRank(ctx, item, translate, fontUrls);
             else await drawImageRank(ctx, item, resolveAsset);
         } else if (item.type === "qr") {
             await drawQr(ctx, item, resolveAsset);
