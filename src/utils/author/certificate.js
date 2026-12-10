@@ -192,6 +192,7 @@ async function loadFont(fontName, fontUrls) {
 
 function applyTextStyle(ctx, style, fontFamily) {
     ctx.font = `${style.fontSize}px ${fontFamily || "Arial"}`;
+    ctx.letterSpacing = `${style.letterSpacing || 0}px`;
     ctx.textAlign = style.textAlign || "left";
     ctx.fillStyle = style.color || "#000000";
 }
@@ -233,7 +234,7 @@ async function drawText(ctx, key, item, certificate, fontUrls) {
     if (item.renderer === "members" || item.type === "members" || key === "team") {
         drawMembers(ctx, item.content, item.style, certificate.leader, Boolean(item.excludeLeader));
     } else {
-        ctx.fillText(String(item.content ?? ""), item.style.left, item.style.top);
+        ctx.fillText(String(item.content ?? ""), item.style.left, item.style.top, item.style.maxWidth);
     }
 }
 
@@ -249,7 +250,7 @@ async function drawFontRank(ctx, item, translate, fontUrls) {
     else if (!content) content = translate("author.certificate.place", { rank: item.content });
 
     applyTextStyle(ctx, style, family);
-    ctx.fillText(String(content), style.left, style.top);
+    ctx.fillText(String(content), style.left, style.top, style.maxWidth);
     if (style.subFontStyle) {
         applyTextStyle(ctx, style.subFontStyle, family);
         ctx.fillText(
