@@ -31,7 +31,7 @@ App 通过 WebView 打开时在 URL 增加 `?__env=app`。UC 的 `AppLayout` 会
 
 - `text`：普通文字，支持 `style.fontName` 自定义字体。
 - `members`：成员列表，按 `style.width` 自动换行。
-- `rank`：排名；配置 `style.fontName` 时绘制文字，否则组合排名图片。
+- `rank`：配置 `style.fontName`（项目字体）或 `style.fontFamily`（系统字体）时绘制文字，可用 `style.fontWeight` 指定字重。第 13 届使用 `style.emboss` 绘制渐变字面、底边和投影。其余图片排名沿用排名素材组合。
 - `qr`：二维码；可通过 `style.left/top/width/height` 调整位置。
 
 新模板建议使用 `binding` 显式绑定接口字段：

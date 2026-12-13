@@ -128,10 +128,13 @@ export default {
         premiumItemId() {
             return [...this.premiumTiers].reverse().find((tier) => this.userLevel >= tier.minLevel).id;
         },
+        isPRO() {
+            return User._isPRO(this.asset);
+        },
         premiumData() {
             return {
                 isLogin: this.isLogin,
-                expireDate: this.asset.pro_expire_date ? showDate(this.asset.pro_expire_date) : "",
+                expireDate: this.isPRO && this.asset.pro_expire_date ? showDate(this.asset.pro_expire_date) : "",
             };
         },
         assetPoints() {
@@ -223,7 +226,7 @@ export default {
             const pending = dayjs(this.pendingExpireDate);
             const actual = dayjs(data.pro_expire_date);
             if (pending.isValid() && (!actual.isValid() || actual.isBefore(pending))) {
-                this.asset = { ...data, pro_expire_date: this.pendingExpireDate };
+                this.asset = { ...data, was_pro: 1, pro_expire_date: this.pendingExpireDate };
             } else {
                 this.asset = data;
                 this.pendingExpireDate = "";
@@ -237,7 +240,7 @@ export default {
             const previous = dayjs(prevExpireDate);
             const base = previous.isValid() && previous.isAfter(now) ? previous : now;
             this.pendingExpireDate = base.add(30, "day").toISOString();
-            this.asset = { ...this.asset, pro_expire_date: this.pendingExpireDate };
+            this.asset = { ...this.asset, was_pro: 1, pro_expire_date: this.pendingExpireDate };
             this.$store.commit("mallNew/toState", { asset: this.asset });
         },
         async refreshAssetAfterExchange() {

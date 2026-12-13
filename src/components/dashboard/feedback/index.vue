@@ -79,9 +79,11 @@ export default {
             },
         },
         active(val) {
+            if (val === (this.$route.query.tab || "submit")) return;
             this.$router.push({
                 path: this.$route.path,
                 query: {
+                    ...this.$route.query,
                     tab: val,
                 },
             });

@@ -1274,5 +1274,123 @@
                 }
             }
         }
+    },
+    "24": {
+        "key": 24,
+        "assets": {
+            "background": "https://cdn.jx3box.com/design/certification/CertBG_jdt24.jpg"
+        },
+        "element": {
+            "rank": {
+                "type": "rank",
+                "style": {
+                    "fontFamily": "sans-serif",
+                    "fontWeight": "bold",
+                    "emboss": {
+                        "highlight": "#FFFAF1",
+                        "edge": "#926543",
+                        "depth": 2,
+                        "shadowColor": "rgba(65, 38, 21, 0.85)",
+                        "shadowOffsetY": 2.5,
+                        "shadowBlur": 2.5
+                    },
+                    "topThreeStyle": {
+                        "textAlign": "center",
+                        "fontSize": 62,
+                        "letterSpacing": 41,
+                        "maxWidth": 216,
+                        "left": 640,
+                        "top": 365,
+                        "color": "#FFE7BC"
+                    },
+                    "otherStyle": {
+                        "textAlign": "center",
+                        "fontSize": 62,
+                        "letterSpacing": 41,
+                        "maxWidth": 216,
+                        "left": 640,
+                        "top": 365,
+                        "color": "#FFE7BC",
+                        "content": "百强"
+                    }
+                }
+            },
+            "name": {
+                "type": "text",
+                "binding": "team_name",
+                "style": {
+                    "textAlign": "center",
+                    "fontSize": 34,
+                    "maxWidth": 1080,
+                    "left": 640,
+                    "top": 1184,
+                    "color": "#373737"
+                }
+            },
+            "time": {
+                "type": "text",
+                "style": {
+                    "textAlign": "center",
+                    "fontSize": 21,
+                    "left": 640,
+                    "top": 1230,
+                    "color": "#615343"
+                }
+            },
+            "mapTime": {
+                "type": "text",
+                "style": {
+                    "textAlign": "center",
+                    "fontSize": 21,
+                    "left": 640,
+                    "top": 1266,
+                    "color": "#615343"
+                }
+            },
+            "colonel": {
+                "type": "text",
+                "style": {
+                    "textAlign": "center",
+                    "fontSize": 23,
+                    "maxWidth": 1000,
+                    "left": 640,
+                    "top": 1430,
+                    "color": "#4D4135"
+                }
+            },
+            "team": {
+                "type": "members",
+                "style": {
+                    "textAlign": "center",
+                    "fontSize": 17,
+                    "width": 700,
+                    "height": 26,
+                    "left": 640,
+                    "top": 1466,
+                    "color": "#82796F"
+                }
+            },
+            "rankUrl": {
+                "type": "text",
+                "content": "https://www.jx3box.com/rank/#/24/rank",
+                "style": {
+                    "textAlign": "left",
+                    "fontSize": 22,
+                    "left": 74,
+                    "top": 1750,
+                    "color": "#674B2D"
+                }
+            },
+            "signTime": {
+                "type": "text",
+                "style": {
+                    "textAlign": "right",
+                    "fontSize": 20,
+                    "left": 1200,
+                    "top": 1750,
+                    "color": "#674B2D"
+                }
+            }
+        }
     }
 }

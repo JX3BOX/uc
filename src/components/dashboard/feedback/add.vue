@@ -159,6 +159,20 @@ export default {
             return this.$route.query?.refer ? decodeURIComponent(this.$route.query?.refer) : "";
         },
     },
+    watch: {
+        "$route.query.type": {
+            immediate: true,
+            handler(value) {
+                this.form.type = typeof value === "string" && Object.hasOwn(feedbackData.types, value) ? value : "";
+            },
+        },
+        "$route.query.subtype": {
+            immediate: true,
+            handler(value) {
+                this.form.subtype = typeof value === "string" && Object.hasOwn(feedbackData.subtypes, value) ? value : "";
+            },
+        },
+    },
     methods: {
         localizeMap(source, name) {
             return Object.keys(source).reduce((result, key) => {
