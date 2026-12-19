@@ -40,6 +40,12 @@ export default {
             reward6Description: "可用於日曆、側邊欄、圈人卡、個人主頁和評論",
         },
     },
+    anniversary7: {
+        title: "魔盒七週年遊樂園",
+        enter: "前往樂園",
+        claim: "直接領獎",
+        received: "已領取七週年賀卡，獲得 {count} 積分",
+    },
     holiday: {
         midAutumn: "中秋節快樂！",
         merryChristmas: "聖誕節快樂！",

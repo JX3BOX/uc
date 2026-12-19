@@ -40,6 +40,12 @@ export default {
             reward6Description: "Use it in the calendar, sidebars, mention cards, profiles, and comments",
         },
     },
+    anniversary7: {
+        title: "JX3BOX 7th Anniversary Park",
+        enter: "Enter park",
+        claim: "Claim now",
+        received: "Anniversary card claimed! You earned {count} points.",
+    },
     holiday: {
         midAutumn: "Happy Mid-Autumn Festival!",
         merryChristmas: "Merry Christmas!",
