@@ -91,14 +91,14 @@
                         <span class="u-label">{{ $t("dashboard.common.client") }}：</span>
                         <i class="u-client" :class="[data.client, `u-${data.client}`]">{{ client }}</i>
                     </div>
-                    <span class="u-time u-subblock"
-                        >{{ $t("dashboard.common.submittedAt") }}：{{ formateTime(data.created_at) }}</span
-                    >
-                    <span class="u-time u-subblock" v-if="data.refer"
-                        >{{ $t("dashboard.feedback.source") }}：<a :href="data.refer" target="_blank">{{
-                            data.refer
-                        }}</a></span
-                    >
+                    <div class="u-subblock">
+                        <span class="u-label">{{ $t("dashboard.common.submittedAt") }}：</span>
+                        <span>{{ formateTime(data.created_at) }}</span>
+                    </div>
+                    <div class="u-subblock" v-if="data.refer">
+                        <span class="u-label">{{ $t("dashboard.feedback.source") }}：</span>
+                        <a class="u-source-link" :href="data.refer" target="_blank">{{ data.refer }}</a>
+                    </div>
                 </div>
                 <div class="m-block m-dev">
                     <div class="u-subblock">

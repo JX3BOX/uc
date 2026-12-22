@@ -114,17 +114,33 @@
     .m-block {
         .flex;
         align-items: center;
-        gap: 20px;
+        flex-wrap: wrap;
+        gap: 8px 20px;
 
-        @media screen and (max-width: @phone) {
-            flex-wrap: wrap;
+        .u-label,
+        .u-client {
+            flex: none;
+            white-space: nowrap;
+        }
+
+        .u-item,
+        .u-source-link {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .u-item img {
+            flex: none;
         }
     }
     .u-subblock {
         .flex;
         align-items: center;
+        min-width: 0;
+        max-width: 100%;
 
         .u-list-assign {
+            flex-wrap: wrap;
             gap: 8px;
         }
     }
@@ -198,6 +214,7 @@
         .u-list {
             display: flex;
             align-items: center;
+            min-width: 0;
         }
         .u-null {
             color: #999;
@@ -324,7 +341,6 @@
 
 @media screen and (max-width: @phone) {
     .u-list-assign {
-        flex-wrap: wrap;
         padding-left: 10px;
     }
     .m-single-content {
