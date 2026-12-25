@@ -26,7 +26,7 @@
                         <div class="u-lover-meta">
                             <div class="u-div-icon"><i class="el-icon-connection"></i></div>
                             <div class="u-div-meta">
-                                <template v-if="isBound">{{ $t("dashboard.relationship.boundAt", { time: formatTime(myLover.updated_at) }) }}</template>
+                                <template v-if="isBound">{{ $t("dashboard.relationship.boundAt", { time: formatTime(boundAt) }) }}</template>
                                 <template v-else>{{ $t("dashboard.relationship.sentWaiting") }}</template>
                             </div>
                             <div class="u-div-unbind" v-if="isBound" @click="onExit(myLover)">
@@ -77,6 +77,7 @@
 
 <script>
 import { deleteInvite, exitNet } from "@/service/dashboard/relation.js";
+import { resolveLoverBoundTime } from "@/utils/lover.js";
 import { showAvatar, authorLink } from "@jx3box/jx3box-common/js/utils";
 import User from "@jx3box/jx3box-common/js/user.js";
 import moment from "moment";
@@ -121,6 +122,9 @@ export default {
         myLover() {
             return this.list.find((item) => item.user_id != this.userId) || {};
         },
+        boundAt() {
+            return resolveLoverBoundTime(this.list, this.myLover);
+        },
         isBound() {
             return !!(this.myLover.id && this.myLover.status);
         },
@@ -148,6 +152,9 @@ export default {
             }
         },
         formatTime(time) {
+            if (time === null || time === undefined || time === "") {
+                return "";
+            }
             return moment(time).format("YYYY-MM-DD HH:mm:ss");
         },
         toAdd() {
