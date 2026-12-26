@@ -325,6 +325,7 @@ export default {
         sendVerification: "Gửi email xác minh",
         providerTip:
             "Chỉ các hậu tố email phổ biến mới được hỗ trợ và một số nhà cung cấp dịch vụ email có thể không nhận được email xác minh.",
+        providerUnsupported: "Hậu tố email này chưa được hỗ trợ, vui lòng đổi sang email phổ biến.",
         confirmBind: "Xác nhận ràng buộc",
         sameEmail: "Không thể xác minh cùng một địa chỉ email nhiều lần",
         alreadyBound: "Email đã bị ràng buộc",

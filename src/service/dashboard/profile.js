@@ -73,7 +73,7 @@ async function updatePassword(data = {}) {
 // 4.邮箱
 // -------------------------------
 function checkEmailAvailable(email) {
-    return $cms().get("/api/cms/user/account/email/valid", {
+    return $cms({ mute: true }).get("/api/cms/user/account/email/valid", {
         params: {
             email,
         },
@@ -81,11 +81,11 @@ function checkEmailAvailable(email) {
 }
 
 function sendBindEmail(data) {
-    return $cms().post("/api/cms/user/account/email/bind", data);
+    return $cms({ mute: true }).post("/api/cms/user/account/email/bind", data);
 }
 
 function sendVerifyEmail(code) {
-    return $cms().put(
+    return $cms({ mute: true }).put(
         "/api/cms/user/account/email/verify",
         {
             code,
@@ -95,13 +95,13 @@ function sendVerifyEmail(code) {
 }
 
 function sendUnbindEmailCode() {
-    return $cms().post("/api/cms/user/account/email/unbind", null, {
+    return $cms({ mute: true }).post("/api/cms/user/account/email/unbind", null, {
         app: "jx3box",
     });
 }
 
 function unbindEmail(data) {
-    return $cms().delete("/api/cms/user/account/email/unbind", { data });
+    return $cms({ mute: true }).delete("/api/cms/user/account/email/unbind", { data });
 }
 
 // 5.互联

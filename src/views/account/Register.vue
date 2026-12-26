@@ -133,6 +133,7 @@ export default {
             emailAvailable: null,
             emailChecking: false,
             emailRequestId: 0,
+            emailCheckTimer: null,
 
             success: null,
             failtips: this.$t("account.common.requestFailedRetry"),
@@ -182,9 +183,29 @@ export default {
         validateRegisterAgreement: function (rule, value, callback) {
             callback(value ? undefined : new Error(this.$t("account.validation.agreement")));
         },
+        clearEmailCheckTimer: function () {
+            if (this.emailCheckTimer !== null) {
+                clearTimeout(this.emailCheckTimer);
+                this.emailCheckTimer = null;
+            }
+        },
+        scheduleEmailValidation: function () {
+            this.clearEmailCheckTimer();
+            if (!isValidEmail(this.form.email)) {
+                return;
+            }
+            this.emailCheckTimer = setTimeout(() => {
+                this.emailCheckTimer = null;
+                this.$refs.registerForm?.validateField("email")?.catch((err) => {
+                    console.debug("[Register] email validation rejected:", err);
+                });
+            }, 350);
+        },
         handleEmailInput: function () {
+            this.clearEmailCheckTimer();
             this.emailAvailable = null;
             this.emailRequestId++;
+            this.scheduleEmailValidation();
         },
         validateRegisterEmail: function (rule, value, callback) {
             if (!isValidEmail(value)) {
@@ -203,7 +224,14 @@ export default {
                         return;
                     }
 
-                    const available = !res.data.data.isExist;
+                    const data = res?.data?.data ?? {};
+                    if (data.allowed === false) {
+                        this.emailAvailable = false;
+                        callback(new Error(this.$t("account.register.emailProviderUnsupported")));
+                        return;
+                    }
+
+                    const available = !data.isExist;
                     this.emailAvailable = available;
                     if (!available) {
                         callback(new Error(this.$t("account.register.emailInUse")));
@@ -212,7 +240,8 @@ export default {
 
                     callback();
                 })
-                .catch(() => {
+                .catch((err) => {
+                    console.error("[Register] checkEmail failed:", err);
                     if (requestId === this.emailRequestId) {
                         this.emailAvailable = null;
                     }
@@ -286,12 +315,13 @@ export default {
             this.sendingCode = true;
             registerByEmail({ email: this.form.email })
                 .then((res) => {
-                    if (res.data.code) {
+                    if (res?.data?.code) {
                         let msg = "";
-                        if (res.data.code == 99999) {
+                        if (res?.data?.code === 20057 || res?.data?.code === 99999) {
+                            this.emailAvailable = false;
                             msg = this.$t("account.register.emailProviderUnsupported");
                         } else {
-                            msg = res.data.msg;
+                            msg = res?.data?.msg ?? this.$t("account.common.codeSendFailed");
                         }
                         ElMessage.error(msg);
                         return;
@@ -311,7 +341,8 @@ export default {
                         }
                     }, 1000);
                 })
-                .catch(() => {
+                .catch((err) => {
+                    console.error("[Register] registerByEmail failed:", err);
                     ElMessage.error(this.$t("account.common.networkRetryLater"));
                 })
                 .finally(() => {
@@ -331,6 +362,7 @@ export default {
     },
     beforeUnmount: function () {
         this.clearCodeTimer();
+        this.clearEmailCheckTimer();
     },
     components: {
         CardHeader,

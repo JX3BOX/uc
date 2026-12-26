@@ -323,6 +323,7 @@ export default {
         changedResend: "郵箱已變更，請重新發送驗證郵件",
         sendVerification: "發送驗證郵件",
         providerTip: "僅支援常見郵箱後綴，部分郵件服務商可能無法收到驗證郵件",
+        providerUnsupported: "暫不支援該郵箱後綴，請更換常見郵箱",
         confirmBind: "確認綁定",
         sameEmail: "不可重複驗證相同信箱",
         alreadyBound: "郵箱已被綁定",

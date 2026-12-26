@@ -316,6 +316,7 @@ export default {
         changedResend: "邮箱已变更，请重新发送验证邮件",
         sendVerification: "发送验证邮件",
         providerTip: "仅支持常见邮箱后缀，部分邮件服务商可能无法收到验证邮件",
+        providerUnsupported: "暂不支持该邮箱后缀，请更换常见邮箱",
         confirmBind: "确认绑定",
         sameEmail: "不可重复验证相同邮箱",
         alreadyBound: "邮箱已被绑定",
