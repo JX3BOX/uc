@@ -7,7 +7,7 @@
         tabindex="-1"
         @keydown.esc="close"
     >
-        <div class="ticket-wrap" @animationend.self="ready = true">
+        <div class="ticket-wrap" @animationend.self="onFallEnd">
             <div class="ticket-float">
                 <button
                     class="ticket"
@@ -24,6 +24,7 @@
                         <span class="ticket__avatar" aria-hidden="true">
                             <img :src="avatar" alt="" draggable="false" @error="useDefaultAvatar" />
                         </span>
+                        <span class="ticket__rip" aria-hidden="true" @animationend="onOpenEnd"></span>
                     </span>
                 </button>
                 <button class="close-btn" type="button" :aria-label="$t('card.common.close')" :disabled="opening" @click="close">
@@ -86,10 +87,17 @@ export default {
         },
         enterPark() {
             if (!this.ready || this.busy) return;
+            // 撕票动画结束后由 onOpenEnd 触发跳转
             this.opening = true;
-            this.timer = setTimeout(() => {
-                window.parent.location.href = new URL("/event/birthday/#/7", __Root).href;
-            }, 720);
+        },
+        onOpenEnd() {
+            if (!this.opening) return;
+            this.opening = false;
+            window.parent.location.href = new URL("/event/birthday/#/7", __Root).href;
+            this.$emit("close");
+        },
+        onFallEnd() {
+            this.ready = true;
         },
         claim() {
             if (!this.ready || this.busy) return;
@@ -407,6 +415,30 @@ export default {
     transform: translate3d(42.433%, 0, 0) rotate(17.76deg);
 }
 
+/* 不可见元素，仅用于在开票动画结束时触发跳转/关闭 */
+.ticket__rip {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.m-birthday-ticket.is-opening .ticket__rip {
+    animation: ticket-rip 0.64s cubic-bezier(0.2, 0.82, 0.22, 1) forwards;
+}
+
+@keyframes ticket-rip {
+    0% {
+        opacity: 0;
+    }
+    99% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 0.01;
+    }
+}
+
 @keyframes ticket-fall {
     0% {
         opacity: 0;
@@ -482,6 +514,10 @@ export default {
 
     .ticket__half {
         transition-duration: 0.2s;
+    }
+
+    .ticket__rip {
+        animation-duration: 0.2s !important;
     }
 
     .ticket-actions {
