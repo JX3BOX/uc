@@ -118,6 +118,7 @@ import {
     isValidEmail,
     isValidPassword,
 } from "@/utils/account/validators.js";
+import { normalizeRedirectUrl } from "@/utils/account/redirect.js";
 
 export default {
     name: "Register",
@@ -159,7 +160,7 @@ export default {
             );
         },
         login_url: function () {
-            return "/account/login?redirect=" + this.redirect;
+            return "/account/login?redirect=" + encodeURIComponent(this.redirect);
         },
         code_disabled: function () {
             return !this.form.email || !this.emailAvailable || this.interval > 0 || this.sendingCode || this.emailChecking;
@@ -295,7 +296,7 @@ export default {
         },
         checkDirect: function () {
             let search = new URLSearchParams(document.location.search);
-            let redirect = search.get("redirect");
+            let redirect = normalizeRedirectUrl(search.get("redirect"));
             this.redirect = redirect ? redirect : this.homepage;
             /*if (redirect) {
                 this.redirect = redirect;

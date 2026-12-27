@@ -5,6 +5,7 @@ const ThirdPartyRegisterCallback = () => import("@/views/account/ThirdPartyRegis
 
 const Login = () => import("@/views/account/Login.vue");
 const ThirdPartyLoginCallback = () => import("@/views/account/ThirdPartyLoginCallback.vue");
+const Authorize = () => import("@/views/account/Authorize.vue");
 
 const PasswordReset = () => import("@/views/account/PasswordReset.vue");
 
@@ -29,6 +30,18 @@ const routes = [
                 title: "pages.account.login.title",
                 keywords: "pages.account.login.keywords",
                 description: "pages.account.login.description",
+            },
+        },
+    },
+    {
+        name: "account_authorize",
+        path: "/authorize",
+        component: Authorize,
+        meta: {
+            i18n: {
+                title: "pages.account.authorize.title",
+                keywords: "pages.account.authorize.keywords",
+                description: "pages.account.authorize.description",
             },
         },
     },

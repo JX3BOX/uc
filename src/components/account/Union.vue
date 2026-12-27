@@ -30,6 +30,7 @@ const search = new URLSearchParams(location.search);
 const queryClient = search.get("client");
 const client = ["origin", "std"].includes(queryClient) ? queryClient : location.hostname.includes("origin") ? "origin" : "std";
 import {__cms} from "@/utils/config";
+import { normalizeRedirectUrl } from "@/utils/account/redirect.js";
 export default {
     name: "LoginWith",
     props: {
@@ -69,7 +70,7 @@ export default {
         },
         persistAuthContext() {
             const search = new URLSearchParams(location.search);
-            const redirect = search.get("redirect");
+            const redirect = normalizeRedirectUrl(search.get("redirect"));
             const alternate = search.get("alternate");
 
             if (redirect) {

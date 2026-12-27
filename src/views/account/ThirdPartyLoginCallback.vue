@@ -80,6 +80,7 @@ export default {
                         }
 
                         sessionStorage.removeItem("alternate");
+                        sessionStorage.removeItem("redirect");
                         this.success = true;
                         this.skip();
                     })

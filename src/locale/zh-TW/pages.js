@@ -47,6 +47,11 @@ export default {
             keywords: "劍網3,魔盒,JX3BOX,帳號,登入",
             description: "JX3BOX 帳號登入頁面。",
         },
+        authorize: {
+            title: "應用授權登入",
+            keywords: "劍網3,魔盒,JX3BOX,帳號,應用授權,登入",
+            description: "JX3BOX 應用授權登入確認頁面。",
+        },
         register: {
             title: "註冊",
             keywords: "劍網3,魔盒,JX3BOX,帳號,註冊",

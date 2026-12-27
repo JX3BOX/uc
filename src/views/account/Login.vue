@@ -102,6 +102,7 @@ import Msg from "@/components/account/Msg.vue";
 import { isValidAccountLogin, isValidPassword } from "@/utils/account/validators.js";
 import { ensureDeviceFingerprint } from "@/utils/account/fingerprint.js";
 import { readLoginLocks, saveLoginLocks, loginLockDeadline, formatLoginLockTime } from "@/utils/account/login-lock";
+import { normalizeRedirectUrl } from "@/utils/account/redirect.js";
 export default {
     name: "Login",
     props: {
@@ -159,7 +160,7 @@ export default {
             };
         },
         register_url: function () {
-            return __Links.account.register + "?redirect=" + this.redirect;
+            return __Links.account.register + "?redirect=" + encodeURIComponent(this.redirect);
         },
         reset_url: function () {
             return "/account/password_reset";
@@ -326,7 +327,7 @@ export default {
         },
         checkDirect: function () {
             let search = new URLSearchParams(document.location.search);
-            let redirect = search.get("redirect");
+            let redirect = normalizeRedirectUrl(search.get("redirect"));
             if (redirect) {
                 this.redirect = redirect;
                 this.redirect_button = this.$t("account.login.redirecting");
@@ -348,7 +349,7 @@ export default {
         skip: function () {
             if (this.redirect) {
                 setTimeout(() => {
-                    location.href = decodeURIComponent(this.redirect);
+                    location.href = this.redirect;
                 }, 1200);
             }
         },

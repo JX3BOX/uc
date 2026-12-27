@@ -47,6 +47,11 @@ export default {
             keywords: "JX3,JX3BOX,tai khoan,dang nhap",
             description: "Trang dang nhap tai khoan JX3BOX.",
         },
+        authorize: {
+            title: "Uy quyen ung dung",
+            keywords: "JX3,JX3BOX,tai khoan,uy quyen,dang nhap",
+            description: "Trang xac nhan uy quyen dang nhap ung dung JX3BOX.",
+        },
         register: {
             title: "Dang ky",
             keywords: "JX3,JX3BOX,tai khoan,dang ky",

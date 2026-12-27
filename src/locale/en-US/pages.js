@@ -47,6 +47,11 @@ export default {
             keywords: "JX3,JX3BOX,account,login",
             description: "JX3BOX account sign-in page.",
         },
+        authorize: {
+            title: "Authorize Application",
+            keywords: "JX3,JX3BOX,account,authorize,login",
+            description: "JX3BOX application authorization confirmation page.",
+        },
         register: {
             title: "Sign Up",
             keywords: "JX3,JX3BOX,account,register",
