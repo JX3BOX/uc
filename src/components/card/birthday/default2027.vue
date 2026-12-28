@@ -700,6 +700,13 @@ export default {
                 }
             })();
             setT(function () {
+                if (mobile) {
+                    /* 移动端改用稳定淡入，避免逐帧描边在部分手机上出现 SVG 重绘闪烁 */
+                    for (var ml = 0; ml < logoPaths.length; ml++) logoPaths[ml].style.strokeDashoffset = "0";
+                    logo1.classList.add("drawn");
+                    logo1.style.opacity = "1";
+                    return;
+                }
                 logo1.style.opacity = "1";
                 var t0 = performance.now(), dur = 1700;
                 function draw(now) {
@@ -1252,21 +1259,16 @@ export default {
 
             /* ========== 闪卡 canvas 分层渲染器 ========== */
             var FXC = {
-                W: mobile ? 176 : 352, H: mobile ? 302 : 604, ready: false, maskUrl: "", lastKey: "", pending: null, angle: 112,
+                W: 352, H: 604, ready: false, maskUrl: "", lastKey: "", pending: null, angle: 112,
                 glareX: 50, glareY: 38, glossX: 50, glossY: 30,
                 whiteA: null, blackA: null, noiseTile: null,
                 gold: foilGold, holo: foilHolo,
-                shine: foilShine, glitter: mobile ? null : foilGlitter,
+                shine: foilShine, glitter: foilGlitter,
                 uv: refs.foilUv, uvA: null, readyUV: false,
                 cardHolo: refs.cardHolo, cardGlare: refs.cardGlare,
                 glossCv: gloss,
-                pearlTone: refs.pearlTone, pearlGrain: mobile ? null : refs.pearlGrain,
+                pearlTone: refs.pearlTone, pearlGrain: refs.pearlGrain,
             };
-            if (mobile) {
-                [refs.pearlTone, foilGold, foilHolo, foilShine, refs.foilUv, refs.cardHolo, refs.cardGlare, gloss].forEach(function (cv) {
-                    if (cv) { cv.width = FXC.W; cv.height = FXC.H; }
-                });
-            }
             function fxLin(g, angleDeg, lenFactor, shift, stops) {
                 var W = FXC.W, H = FXC.H, D = Math.sqrt(W * W + H * H), L = D * lenFactor;
                 var a = (angleDeg - 90) * Math.PI / 180;
@@ -1828,7 +1830,7 @@ export default {
                     flipTarget = (pmxS < 0 ? -1 : 1) * edgeT * 180;
                 }
                 flipCur += (flipTarget - flipCur) * Math.min(1, dt / 170);
-                if (flashState === 2 && (!mobile || now - foilFrameAt >= 50)) {
+                if (flashState === 2 && (!mobile || now - foilFrameAt >= 40)) {
                     updateFoil(cRY + flipCur, cRX, now);
                     foilFrameAt = now;
                 }
