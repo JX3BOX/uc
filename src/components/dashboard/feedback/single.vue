@@ -210,7 +210,13 @@
                                 v-for="(img, index) in imageAttachments"
                                 :key="`img-${index}`"
                             >
-                                <el-image :src="img" fit="cover" lazy :preview-src-list="imageAttachments"></el-image>
+                                <el-image
+                                    :src="img"
+                                    fit="cover"
+                                    lazy
+                                    :preview-src-list="imageAttachments"
+                                    :initial-index="index"
+                                />
                                 <div class="u-media-meta">
                                     {{ $t("dashboard.feedback.imageNumber", { number: index + 1 }) }}
                                 </div>
