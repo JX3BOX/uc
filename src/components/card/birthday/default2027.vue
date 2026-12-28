@@ -128,6 +128,7 @@
 import { getBirthdayCard } from "@/service/dashboard/treasure";
 import { getBirthdayDetail } from "@/service/author/birthday";
 import { getUserInfo } from "@/service/author/cms";
+import { getProfile } from "@/service/dashboard/profile";
 import { isCardOwnedBy, leaveCardPage } from "@/utils/card-page";
 import dayjs from "dayjs";
 import { __cdn } from "@/utils/config";
@@ -164,6 +165,14 @@ function zodiacByBirthday(md) {
     }
     return key;
 }
+function normalizeBirthday(value) {
+    if (!value || value === "0000-00-00" || value === "1970-01-01") return "";
+    const raw = String(value).split(/[T ]/)[0];
+    const parsed = dayjs(raw);
+    if (!parsed.isValid()) return "";
+    const iso = parsed.format("YYYY-MM-DD");
+    return raw === iso ? iso : "";
+}
 const ZODIAC_SIGNS = {
     capricorn: { name: "摩羯座", symbol: "♑", date: "12月22日 ~ 1月19日", wish: "坚守向上，万事高升" },
     aquarius: { name: "水瓶座", symbol: "♒", date: "1月20日 ~ 2月18日", wish: "独特浪漫，理想发光" },
@@ -197,6 +206,7 @@ export default {
             data: null,
             errorKey: "",
             profile: {},
+            accountProfile: {},
             // 页面素材统一使用 CDN 目录（设计与开发已上传至 design/card/birthday/2027/）
             imgPath: __cdn + "design/card/birthday/2027/",
             resultFallback: false,
@@ -214,13 +224,8 @@ export default {
         },
         // 生日取自已校验的贺卡详情，调用示例见 docs/agents/birthday-card-2027.md
         birthday() {
-            const value = this.data?.birthday;
-            if (!value) return "";
-            const raw = String(value).split(/[T ]/)[0];
-            const parsed = dayjs(raw);
-            if (!parsed.isValid()) return "";
-            const iso = parsed.format("YYYY-MM-DD");
-            return raw === iso ? iso : "";
+            // 优先读取当前登录账号资料里的生日；账号资料不可用时回退到已校验贺卡详情中的生日
+            return normalizeBirthday(this.accountProfile?.birthday) || normalizeBirthday(this.data?.birthday);
         },
         date() {
             return this.birthday.replace(/-/g, ".");
@@ -1937,6 +1942,7 @@ export default {
             const key = this.cardKey;
             this.data = null;
             this.profile = {};
+            this.accountProfile = {};
             this.errorKey = "";
             this.resultFallback = false;
             let { id, uid } = this;
@@ -1959,9 +1965,10 @@ export default {
                     uid = item.user_id;
                 }
                 if (!id || !uid) return this.goBack();
-                const [detailRes, profileRes] = await Promise.all([
+                const [detailRes, profileRes, accountRes] = await Promise.all([
                     getBirthdayDetail(id),
                     getUserInfo(uid).catch(() => null),
+                    getProfile().catch(() => null),
                 ]);
                 if (key !== this.cardKey) return;
                 const detail = detailRes?.data?.data;
@@ -1971,6 +1978,7 @@ export default {
                 }
                 this.data = detail;
                 this.profile = profileRes?.data?.data || {};
+                this.accountProfile = accountRes?.data?.data || {};
                 if (!this.birthday) this.errorKey = "card.common.loadFailed";
             } catch (error) {
                 if (key !== this.cardKey) return;
@@ -1990,6 +1998,7 @@ export default {
             const previewBirthday = /^\d{4}-\d{2}-\d{2}$/.test(rawBirthday) ? rawBirthday : "2000-05-20";
             this.errorKey = "";
             this.profile = { display_name: previewName, name: previewName };
+            this.accountProfile = { birthday: previewBirthday };
             this.data = { id: "preview", user_id: 0, birthday: previewBirthday, skin: "default2027" };
         },
         goBack() {

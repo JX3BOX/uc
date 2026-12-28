@@ -17,4 +17,4 @@
 
 - `src/service/author/birthday.js` 的 `getBirthdayDetail(id)` 请求 `GET /api/next2/birthday-event/my/item/{id}`，使用当前登录态。
 - `loadData()` 读取 `res.data.data`，通过 `isCardOwnedBy(detail, uid)` 后才赋给 `this.data`。无归属字段时沿用 my 接口的账号范围，归属冲突时隐藏内容并提示。
-- 生日沿用 2026 版的 `detail.birthday`，保留日期部分。不要用发卡时间 `created_at`、皮肤年份或当前日期替代。用户资料接口只补充昵称。
+- 生日读取当前登录账号资料：`getProfile()` 请求 `GET /api/cms/user/my/profile`，取返回的 `birthday` 并保留日期部分。账号资料生日不可用时回退到已校验的 `detail.birthday`。不要用发卡时间 `created_at`、皮肤年份或当前日期替代。

@@ -30,6 +30,8 @@
 
 缺失期间：对应星座的结局文字与星座 Logo 正常显示，结果牌正面会自动回退为 `result/card_b.jpg`（不出现破图），并跳过金属/珠光蒙版层；补充上传后无需改代码即可生效。
 
+> 注：页面生日与星座判定优先读取当前登录账号资料 `GET /api/cms/user/my/profile` 的 `birthday`，账号资料不可用时回退到贺卡详情 `detail.birthday`。
+
 ## 关于水波转场贴图
 
 原项目 HTML 中内嵌的 `sweep` 水波转场缩略图（背景/提示/卡片/Logo）已按原实现内嵌进 `default2027.vue` 的 `SWEEP_TEX`，不依赖 CDN 额外文件。
