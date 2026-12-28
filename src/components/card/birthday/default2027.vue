@@ -231,12 +231,12 @@ export default {
         showStage() {
             return !this.errorKey && !!this.data && !!this.birthday;
         },
-        isBirthdayDay() {
+        isBeforeBirthday() {
             if (!this.birthday) return false;
-            return this.birthday.slice(5) === dayjs().format("MM-DD");
+            return dayjs().format("MM-DD") < this.birthday.slice(5);
         },
         isLocked() {
-            return !!this.birthday && !this.isBirthdayDay;
+            return !!this.birthday && this.isBeforeBirthday;
         },
         displayName() {
             return this.name || "一个优秀的 ID";
@@ -355,7 +355,7 @@ export default {
             const RESULT_BACK = imgPath + "result/card_b.jpg";
             const RESULT_MASK_URL = this.resultFallback ? "" : this.resultCard.mask;
 
-            /* 仅生日当天可进入第 4、5 阶段（闪卡/结局），其余日期锁定 */
+            /* 生日之前锁定第 4、5 阶段（闪卡/结局）；生日当天及生日之后可正常进入 */
             const locked = this.isLocked;
             if (locked) {
                 for (var tll = 0; tll < tlNodes.length; tll++) tlNodes[tll].classList.toggle("locked", tll >= 3);
