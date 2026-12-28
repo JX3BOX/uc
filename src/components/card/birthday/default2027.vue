@@ -1,5 +1,5 @@
 <template>
-    <div class="p-birthday b27-page" :class="{ 'b27-stage-on': showStage, 'b27-locked': isLocked }">
+    <div class="p-birthday b27-page" :class="{ 'b27-stage-on': showStage, 'b27-locked': isLocked, 'b27-mobile': isMobile }">
         <template v-if="errorKey">
             <span role="status">{{ $t(errorKey) }}</span>
             <el-button type="primary" @click="loadData">{{ $t("card.common.retry") }}</el-button>
@@ -243,6 +243,13 @@ export default {
         isLocked() {
             return !!this.birthday && this.isBeforeBirthday;
         },
+        isMobile() {
+            if (typeof window === "undefined") return false;
+            const ua = navigator.userAgent || "";
+            const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|HarmonyOS/i.test(ua);
+            const coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+            return mobileUA || coarse;
+        },
         displayName() {
             return this.name || "一个优秀的 ID";
         },
@@ -346,8 +353,17 @@ export default {
             const happy = refs.happy;
             const zodiacText = refs.zodiacText;
             const starCv = refs.stars;
-            const starCtx = starCv.getContext("2d");
             const starCv2 = refs.stars2;
+            const mobile = this.isMobile;
+            /* 移动端优化：星空画布降分辨率 + 降帧，降低主线程与合成压力 */
+            const starScale = mobile ? 0.35 : 1;
+            if (starScale !== 1) {
+                starCv.width = Math.round(3840 * starScale);
+                starCv.height = Math.round(2160 * starScale);
+                starCv2.width = Math.round(3840 * starScale);
+                starCv2.height = Math.round(2160 * starScale);
+            }
+            const starCtx = starCv.getContext("2d");
             const starCtx2 = starCv2.getContext("2d");
             const flashImg = refs.flashImg;
             const timelineEl = refs.timeline;
@@ -567,8 +583,14 @@ export default {
                 }
             })();
 
+            if (mobile) {
+                /* 移动端保留主要亮星，降低星空绘制数量 */
+                stars = stars.filter(function (s, i) { return i < 50 || i % 3 === 0; });
+            }
+
             function drawStarsTo(ctx, t, rot) {
                 var i, s, w, breath, a;
+                if (starScale !== 1) ctx.setTransform(starScale, 0, 0, starScale, 0, 0);
                 ctx.clearRect(0, 0, 3840, 2160);
                 ctx.globalCompositeOperation = "lighter";
                 /* 环绕屏幕中心旋转的是「位置」：只把每颗星的中心按角度转到新位置，星点贴图与十字星芒本身不参与旋转 */
@@ -1064,7 +1086,10 @@ export default {
                         if (Math.abs(c.dragY) < .06 && Math.abs(c.dragVY) < .06) { c.dragY = 0; c.dragVY = 0; }
                     }
                     var filt = "none";
-                    if (fin > .001) filt = "brightness(" + (1 - .6 * fin).toFixed(2) + ") saturate(" + (1 - .35 * fin).toFixed(2) + ") blur(" + (6 * fin).toFixed(1) + "px)";
+                    if (fin > .001) {
+                        filt = "brightness(" + (1 - .6 * fin).toFixed(2) + ") saturate(" + (1 - .35 * fin).toFixed(2) + ")";
+                        if (!mobile) filt += " blur(" + (6 * fin).toFixed(1) + "px)";
+                    }
                     if (flying) filt = "brightness(1.1) drop-shadow(0 0 24px rgba(255,236,190,.5))";
                     if (c.filt !== filt) { c.filt = filt; c.face.style.filter = filt; }
                     var g = gridPos[i];
@@ -1141,8 +1166,10 @@ export default {
                     var fin = finaleK;
                     var br = Math.round((1 - .34 * k) * (1 - .55 * fin) * 50) / 50;
                     var sa = Math.round((1 - .2 * k) * (1 - .32 * fin) * 50) / 50;
-                    var bl = Math.round((2.8 * k + 8.5 * fin) * 5) / 5;
-                    var filt = (bl > 0 || br < .95)
+                    var bl = mobile ? 0 : Math.round((2.8 * k + 8.5 * fin) * 5) / 5;
+                    var filt = mobile
+                        ? (br < .95 ? "brightness(" + br.toFixed(2) + ") saturate(" + sa.toFixed(2) + ")" : "none")
+                        : (bl > 0 || br < .95)
                         ? "brightness(" + br.toFixed(2) + ") saturate(" + sa.toFixed(2) + ") blur(" + bl.toFixed(1) + "px)"
                         : "none";
                     if (flying) filt = "brightness(1.1) drop-shadow(0 0 24px rgba(255,236,190,.5))";
@@ -1225,16 +1252,21 @@ export default {
 
             /* ========== 闪卡 canvas 分层渲染器 ========== */
             var FXC = {
-                W: 352, H: 604, ready: false, maskUrl: "", lastKey: "", pending: null, angle: 112,
+                W: mobile ? 176 : 352, H: mobile ? 302 : 604, ready: false, maskUrl: "", lastKey: "", pending: null, angle: 112,
                 glareX: 50, glareY: 38, glossX: 50, glossY: 30,
                 whiteA: null, blackA: null, noiseTile: null,
                 gold: foilGold, holo: foilHolo,
-                shine: foilShine, glitter: foilGlitter,
+                shine: foilShine, glitter: mobile ? null : foilGlitter,
                 uv: refs.foilUv, uvA: null, readyUV: false,
                 cardHolo: refs.cardHolo, cardGlare: refs.cardGlare,
                 glossCv: gloss,
-                pearlTone: refs.pearlTone, pearlGrain: refs.pearlGrain,
+                pearlTone: refs.pearlTone, pearlGrain: mobile ? null : refs.pearlGrain,
             };
+            if (mobile) {
+                [refs.pearlTone, foilGold, foilHolo, foilShine, refs.foilUv, refs.cardHolo, refs.cardGlare, gloss].forEach(function (cv) {
+                    if (cv) { cv.width = FXC.W; cv.height = FXC.H; }
+                });
+            }
             function fxLin(g, angleDeg, lenFactor, shift, stops) {
                 var W = FXC.W, H = FXC.H, D = Math.sqrt(W * W + H * H), L = D * lenFactor;
                 var a = (angleDeg - 90) * Math.PI / 180;
@@ -1724,6 +1756,7 @@ export default {
             try { initSweepGL(); } catch (e) {}
 
             var lastNow = performance.now();
+            var starFrameAt = 0, foilFrameAt = 0;
             function frame(now) {
                 if (disposed) return;
                 var dt = Math.min(50, now - lastNow);
@@ -1734,8 +1767,15 @@ export default {
                 }
                 starRot += dt * (Math.PI / 180) * STAR_ROT_SPEED;
                 if (starRot > Math.PI * 2) starRot -= Math.PI * 2;
-                drawStarsTo(starCtx, now * .001, starRot);
-                if (stars2On) drawStarsTo(starCtx2, now * .001, starRot);
+                if (!mobile) {
+                    drawStarsTo(starCtx, now * .001, starRot);
+                    if (stars2On) drawStarsTo(starCtx2, now * .001, starRot);
+                } else if (now - starFrameAt >= 33) {
+                    /* 移动端：星空约 30fps，且只绘制当前可见的画布 */
+                    if (!stars2On || sweeping) drawStarsTo(starCtx, now * .001, starRot);
+                    if (stars2On) drawStarsTo(starCtx2, now * .001, starRot);
+                    starFrameAt = now;
+                }
                 if (!mouseOn) { pmx *= .9; pmy *= .9; }
                 pmxS += (pmx - pmxS) * Math.min(1, dt / 130);
                 pmyS += (pmy - pmyS) * Math.min(1, dt / 130);
@@ -1752,7 +1792,8 @@ export default {
                     }
                 }
                 finaleK += ((state === 3 ? 1 : 0) - finaleK) * Math.min(1, dt / 450);
-                updateRing(now, dt);
+                /* 移动端结局稳定后冻结背景围圆卡，避免持续合成 12 张 3D 卡牌 */
+                if (!(mobile && state === 3 && finaleK > 0.995)) updateRing(now, dt);
                 updateIntro(now, dt);
                 try { updateSweep(now); } catch (e4) { if (sweeping) finishSweep(); }
                 updateFlyer(now);
@@ -1760,28 +1801,37 @@ export default {
                 if (state === 3) {
                     if (usingTouch) {
                         if (!swipeHold) {
-                            swipeRY += (0 - swipeRY) * Math.min(1, dt / 220);
-                            swipeRX += (0 - swipeRX) * Math.min(1, dt / 220);
+                            swipeRY += (0 - swipeRY) * Math.min(1, dt / (mobile ? 110 : 220));
+                            swipeRX += (0 - swipeRX) * Math.min(1, dt / (mobile ? 110 : 220));
                         }
                         var gTargetY = 0, gTargetX = 0;
                         if (gyroBase && gyroRaw) {
                             gTargetY = Math.max(-55, Math.min(55, (gyroRaw.g - gyroBase.g) * .8));
                             gTargetX = Math.max(-34, Math.min(34, -(gyroRaw.b - gyroBase.b) * .5));
                         }
-                        gyroRY += (gTargetY - gyroRY) * Math.min(1, dt / 150);
-                        gyroRX += (gTargetX - gyroRX) * Math.min(1, dt / 150);
+                        gyroRY += (gTargetY - gyroRY) * Math.min(1, dt / (mobile ? 45 : 150));
+                        gyroRX += (gTargetX - gyroRX) * Math.min(1, dt / (mobile ? 45 : 150));
                         tRY = gyroRY + swipeRY;
                         tRX = gyroRX + swipeRX;
                     } else if (!mouseOn) { tRY *= .9; tRX *= .9; }
                 }
-                cRY += (tRY - cRY) * .12;
-                cRX += (tRX - cRX) * .12;
+                if (mobile) {
+                    var followK = Math.min(1, dt / 45);
+                    cRY += (tRY - cRY) * followK;
+                    cRX += (tRX - cRX) * followK;
+                } else {
+                    cRY += (tRY - cRY) * .12;
+                    cRX += (tRX - cRX) * .12;
+                }
                 if (state === 3 && !focusOn && !usingTouch) {
                     var edgeT = Math.max(0, Math.min(1, (Math.abs(pmxS) - 0.35) / 0.25));
                     flipTarget = (pmxS < 0 ? -1 : 1) * edgeT * 180;
                 }
                 flipCur += (flipTarget - flipCur) * Math.min(1, dt / 170);
-                if (flashState === 2) updateFoil(cRY + flipCur, cRX, now);
+                if (flashState === 2 && (!mobile || now - foilFrameAt >= 50)) {
+                    updateFoil(cRY + flipCur, cRX, now);
+                    foilFrameAt = now;
+                }
                 if (state === 3) {
                     flashInner.style.transform = "rotateY(" + (cRY + flipCur).toFixed(2) + "deg) rotateX(" + cRX.toFixed(2) + "deg)";
                     focusCur += (focusOn - focusCur) * Math.min(1, dt / 110);
