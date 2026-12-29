@@ -5,7 +5,7 @@
                 <i class="el-icon-reading"></i>
                 {{ $t("dashboard.cooperation.title") }}
                 <el-tag class="u-sign" type="success" size="small" v-if="isSuperAuthor"
-                    >{{ $t("dashboard.cooperation.duration") }}：{{ signDuration }}{{ signDurationType }}</el-tag
+                    >{{ $t("dashboard.cooperation.duration") }}：{{ signDuration }}</el-tag
                 >
             </span>
             <el-button class="u-unlock-btn" type="primary" @click="openPage" v-if="isSuperAuthor" icon="Unlock"> {{ $t("dashboard.filter.title") }} </el-button>
@@ -195,20 +195,18 @@ export default {
             return this.logs && this.logs[0];
         },
         signDuration: function () {
-            // 检查是否有有效的签约记录
             if (!this.last || this.last["updated"] === undefined) {
-                return 0; // 无签约记录则返回0
+                return `0${this.$t("dashboard.common.days")}`;
             }
 
             const checkedDate = dayjs(this.last["updated"] * 1000);
             const now = dayjs();
             const diffYears = now.diff(checkedDate, "year");
 
-            // 如果已签约且不足一年，返回天数；否则返回年数
-            return this.last["checked"] === 1 && diffYears < 1 ? now.diff(checkedDate, "day") : diffYears;
-        },
-        signDurationType: function () {
-            return this.signDuration < 1 ? this.$t("dashboard.common.days") : this.$t("dashboard.common.years");
+            if (this.last["checked"] === 1 && diffYears < 1) {
+                return `${now.diff(checkedDate, "day")}${this.$t("dashboard.common.days")}`;
+            }
+            return `${diffYears}${this.$t("dashboard.common.years")}`;
         },
         signAt: function () {
             return this.last["updated"] ? dayjs(this.last["updated"] * 1000).format("YYYY-MM-DD HH:mm:ss") : "";
