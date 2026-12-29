@@ -352,6 +352,10 @@ export default {
             const birthday = refs.birthday;
             const happy = refs.happy;
             const zodiacText = refs.zodiacText;
+            const zTitle = zodiacText ? zodiacText.querySelector(".b27-z-title") : null;
+            const zSub = refs.zSub;
+            const zSign = refs.zSign;
+            const zWish = refs.zWish;
             const starCv = refs.stars;
             const starCv2 = refs.stars2;
             const mobile = this.isMobile;
@@ -419,6 +423,41 @@ export default {
                 }
                 updateTimeline();
             }
+            /* 宽屏/带鱼屏：舞台按 cover 缩放会被上下裁切，提示文字跟随可视区域边缘调整，避免消失在裁切区 */
+            function layoutCropAnchors() {
+                if (!zodiacText || !zTitle || !zSub || !zSign || !zWish) return;
+                if (portrait) {
+                    clickTip.style.top = "";
+                    chooseTip.style.top = "";
+                    zTitle.style.top = "";
+                    zSub.style.top = "";
+                    zSign.style.top = "";
+                    zWish.style.top = "";
+                    return;
+                }
+                var vh = viewport.clientHeight;
+                var crop = Math.max(0, (2160 * stageS - vh) / 2 / (stageS || 1));
+                var timelineTop = 2160 - (56 + crop) - 56;
+                var zTop = zodiacText.offsetTop || 194;
+                var clickH = clickTip.offsetHeight || 47;
+                var clickBase = 1824;
+                var clickTop = Math.min(clickBase, timelineTop - 48 - clickH);
+                clickTip.style.top = clickTop === clickBase ? "" : clickTop + "px";
+                var chooseH = chooseTip.offsetHeight || 46;
+                var chooseBase = locked ? 1740 : 1824;
+                var chooseTop = Math.min(chooseBase, timelineTop - 48 - chooseH);
+                chooseTip.style.top = chooseTop === chooseBase ? "" : chooseTop + "px";
+                var titleBase = 132, subBase = 250;
+                var shiftDown = Math.max(0, crop + 24 - (zTop + titleBase));
+                zTitle.style.top = shiftDown > 0.5 ? (titleBase + shiftDown) + "px" : "";
+                zSub.style.top = shiftDown > 0.5 ? (subBase + shiftDown) + "px" : "";
+                var signBase = 1492, wishBase = 1560;
+                var wishH = zWish.offsetHeight || 32;
+                var wishBottomStage = zTop + wishBase + wishH;
+                var shiftUp = Math.max(0, wishBottomStage - (timelineTop - 120));
+                zSign.style.top = shiftUp > 0.5 ? (signBase - shiftUp) + "px" : "";
+                zWish.style.top = shiftUp > 0.5 ? (wishBase - shiftUp) + "px" : "";
+            }
             function updateTimeline() {
                 if (!timelineEl || !tlNodes || !tlNodes.length) return;
                 var t = tlWidths();
@@ -449,6 +488,7 @@ export default {
                 stage.style.transform = "scale(" + stageS + ")";
                 layoutPortraitGrid();
                 layoutTimeline();
+                layoutCropAnchors();
             }
             addWin("resize", fit);
             addWin("orientationchange", function () { setT(fit, 120); });
@@ -1972,6 +2012,7 @@ export default {
                 setStep(n);
             }
             layoutTimeline();
+            layoutCropAnchors();
 
             /* ---------- 卸载清理 ---------- */
             this._disposeStage = function () {
