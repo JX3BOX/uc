@@ -2,7 +2,6 @@
     <div v-if="$route.query.skin === 'default2027'" class="birthday-page-2027">
         <CommonHeader />
         <Default2027 />
-        <CommonFooter />
     </div>
     <AppLayout v-else>
         <div class="m-main m-index-popup">
