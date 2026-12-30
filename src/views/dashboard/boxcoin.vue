@@ -210,7 +210,8 @@
                         :pager-count="5"
                         :page-size="per"
                         :hide-on-single-page="true"
-                        v-model:current-page="page"
+                        :current-page="page"
+                        @update:current-page="changePage"
                         layout="total, prev, pager, next, jumper"
                         :total="total"
                     ></el-pagination>
@@ -261,7 +262,8 @@
                         :pager-count="5"
                         :page-size="per"
                         :hide-on-single-page="true"
-                        v-model:current-page="page"
+                        :current-page="page"
+                        @update:current-page="changePage"
                         layout="total, prev, pager, next, jumper"
                         :total="total"
                     ></el-pagination>
@@ -335,6 +337,8 @@ export default {
                 origin: 0,
             },
             totalCoin: 0,
+            pendingCash: null,
+            balanceTimer: null,
             uid: User.getInfo().uid,
 
             tips: this.$t("dashboard.boxcoin.defaultTips"),
@@ -365,19 +369,12 @@ export default {
         total_all: function () {
             return this.toPositiveNumber(this.overview.all);
         },
-        money: {
-            get() {
-                if (this.client == "std") {
-                    // 显示正式服余额（可能为负数） 和 真实余额较小的
-                    return Math.min(this.totalCoin, Math.max(this.total_std, 0) + Math.max(this.total_all, 0));
-                } else {
-                    // 显示怀旧服余额+双端余额（可能为负数） 和 真实余额较小的
-                    return Math.min(this.totalCoin, Math.max(this.total_origin, 0) + Math.max(this.total_all, 0));
-                }
-            },
-            set(val) {
-                return val;
-            },
+        money: function () {
+            const balance = this.client === "std" ? this.total_std : this.total_origin;
+            const available = Math.min(this.totalCoin, Number(balance) + Number(this.total_all));
+            return this.pendingCash?.client === this.client
+                ? Math.min(available, this.pendingCash.remaining)
+                : available;
         },
         hasLeft: function () {
             return this.money > 0;
@@ -408,7 +405,7 @@ export default {
             return this.hasLeft && this.isAllowDate && this.money >= this.min;
         },
         ready: function () {
-            return this.canCash && this.formStatus;
+            return this.canCash && this.formStatus && this.canSelect(this.pull.cash);
         },
         exchangeAvailableBoxcoin: function () {
             return this.getExchangeTypeBalance(this.exchangeForm.boxcoin_type);
@@ -446,7 +443,7 @@ export default {
                     page: this.page,
                 },
             });
-            fn[this.tab](this.params)
+            return fn[this.tab](this.params)
                 .then((res) => {
                     this.list = res.data.data.list || [];
                     this.total = res.data.data.page.total || 0;
@@ -460,13 +457,16 @@ export default {
                 });
         },
         loadOverview: function () {
-            getBoxcoinOverview().then((res) => {
+            return getBoxcoinOverview().then((res) => {
                 this.overview = res.data.data;
             });
         },
         changeType: function () {
-            this.page = 1;
-            this.loadData();
+            return this.changePage(1);
+        },
+        changePage: function (page) {
+            this.page = page;
+            return this.loadData();
         },
         getPostLink(item) {
             return getLink(item.post_type_sub || item.post_type, item.article_id);
@@ -474,9 +474,30 @@ export default {
 
         // 提现操作
         loadAsset: function () {
-            User.getAsset().then((data) => {
+            return User.getAsset().then((data) => {
                 this.totalCoin = data?.box_coin || 0;
             });
+        },
+        async syncCashBalance(pending, attempt = 0) {
+            const [asset, overview] = await Promise.allSettled([User.getAsset(), getBoxcoinOverview()]);
+            if (this.pendingCash !== pending) return;
+
+            if (asset.status === "fulfilled") this.totalCoin = asset.value.box_coin;
+            if (overview.status === "fulfilled") this.overview = overview.value.data.data;
+
+            // 资产和分服账本可能分批更新，旧数据不能把刚扣掉的余额加回来。
+            const balance = pending.client === "std" ? this.total_std : this.total_origin;
+            if (
+                this.totalCoin <= pending.total &&
+                Number(balance) + Number(this.total_all) <= pending.clientTotal
+            ) {
+                this.pendingCash = null;
+                return;
+            }
+            const delays = [500, 1000, 2000, 4000, 8000];
+            if (attempt < delays.length) {
+                this.balanceTimer = setTimeout(() => this.syncCashBalance(pending, attempt + 1), delays[attempt]);
+            }
         },
         togglePullBox: function () {
             this.showPullBox = !this.showPullBox;
@@ -608,26 +629,34 @@ export default {
                     callback: (action) => {
                         if (action == "confirm") {
                             this.lockStatus = true;
-                            this.loading = true;
                             const pull = omit(this.pull, ["accounts"]);
-                            cashBoxcoin(Object.assign(pull, { client: this.client }), {
-                                client: this.client,
-                            })
-                                .then((res) => {
+                            const client = this.client;
+                            cashBoxcoin({ ...pull, client }, { client })
+                                .then(() => {
                                     this.$message({
                                         type: "success",
                                         message: this.$t("dashboard.boxcoin.applicationSuccess"),
                                     });
-                                    this.showPullBox = false;
-                                    this.money = this.money - this.pull.cash;
-                                })
-                                .then(() => {
-                                    // 重载数据
-                                    this.loadData();
+                                    clearTimeout(this.balanceTimer);
+                                    const balance = client === "std" ? this.total_std : this.total_origin;
+                                    const previous = this.pendingCash;
+                                    const total = Math.min(this.totalCoin, previous?.total ?? Infinity);
+                                    const clientTotal = Math.min(
+                                        Number(balance) + Number(this.total_all),
+                                        previous?.client === client ? previous.clientTotal : Infinity
+                                    );
+                                    this.pendingCash = {
+                                        client,
+                                        total: total - pull.cash,
+                                        clientTotal: clientTotal - pull.cash,
+                                        remaining: Math.min(total, clientTotal) - pull.cash,
+                                    };
+                                    this.syncCashBalance(this.pendingCash);
+                                    this.tab = "out";
+                                    return this.changePage(1);
                                 })
                                 .finally(() => {
                                     this.lockStatus = false;
-                                    this.loading = false;
                                 });
                         }
                     },
@@ -721,18 +750,16 @@ export default {
             return value < 0 && "isNegative";
         },
     },
+    beforeUnmount() {
+        clearTimeout(this.balanceTimer);
+        this.pendingCash = null;
+    },
     created: function () {
         this.tab = this.$route.query.tab || "in";
         this.page = Number(this.$route.query.page || 1);
         this.init();
     },
     watch: {
-        params: {
-            deep: true,
-            handler() {
-                this.loadData();
-            },
-        },
         pull: {
             deep: true,
             handler: function () {
