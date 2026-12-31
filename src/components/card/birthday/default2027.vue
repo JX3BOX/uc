@@ -247,7 +247,7 @@ export default {
             return !!this.birthday && this.isBeforeBirthday;
         },
         eventYear() {
-            const skin = String(this.data?.skin || this.$route?.query?.skin || "");
+            const skin = String(this.$route?.query?.skin || this.data?.skin || "");
             const matched = skin.match(/default(\d{4})/);
             return matched ? Number(matched[1]) : 0;
         },
