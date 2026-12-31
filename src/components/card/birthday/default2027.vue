@@ -238,10 +238,19 @@ export default {
             if (!this.birthday) return false;
             /* 以贺卡年份的生日为激活日：生日前锁定，生日当天及之后长期可查看 */
             const year = this.eventYear;
-            if (!year) return dayjs().format("MM-DD") < this.birthday.slice(5);
+            const today = this.simulatedDate || dayjs().format("YYYY-MM-DD");
+            if (!year) return today.slice(5) < this.birthday.slice(5);
             const target = dayjs(`${year}-${this.birthday.slice(5)}`);
             if (!target.isValid()) return false;
-            return dayjs().format("YYYY-MM-DD") < target.format("YYYY-MM-DD");
+            return today < target.format("YYYY-MM-DD");
+        },
+        simulatedDate() {
+            /* 隐藏调试参数：仅开发/预览环境生效，__preview_date=YYYY-MM-DD 模拟当天日期 */
+            if (process.env.NODE_ENV === "production") return "";
+            const raw = String(this.$route?.query?.__preview_date || "").slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return "";
+            const parsed = dayjs(raw);
+            return parsed.isValid() && parsed.format("YYYY-MM-DD") === raw ? raw : "";
         },
         isLocked() {
             return !!this.birthday && this.isBeforeBirthday;
