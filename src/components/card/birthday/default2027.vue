@@ -92,9 +92,7 @@
                     <div ref="zodiacText" class="b27-zodiac-text">
                         <div class="b27-z-glyph" aria-hidden="true"><img :src="zodiacLogo" alt="" /></div>
                         <div class="b27-z-title">
-                            <span class="b27-z-deco">–</span>
                             <span ref="zTitle">亲爱的{{ titleName }}</span>
-                            <span class="b27-z-deco">–</span>
                         </div>
                         <div ref="zSub" class="b27-z-sub">生日快乐</div>
                         <div ref="zSign" class="b27-z-sign">· {{ zodiac.name }}：{{ zodiac.date }} ·</div>
