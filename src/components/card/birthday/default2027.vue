@@ -247,10 +247,14 @@ export default {
         simulatedDate() {
             /* 隐藏调试参数：仅开发/预览环境生效，__preview_date=YYYY-MM-DD 模拟当天日期 */
             if (process.env.NODE_ENV === "production") return "";
-            const raw = String(this.$route?.query?.__preview_date || "").slice(0, 10);
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return "";
-            const parsed = dayjs(raw);
-            return parsed.isValid() && parsed.format("YYYY-MM-DD") === raw ? raw : "";
+            const raw = String(this.$route?.query?.__preview_date || "").trim();
+            const matched = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (!matched) return "";
+            const normalized = matched[1] + "-" + matched[2].padStart(2, "0") + "-" + matched[3].padStart(2, "0");
+            const parsed = dayjs(normalized);
+            if (!parsed.isValid()) return "";
+            if (Number(matched[2]) !== parsed.month() + 1 || Number(matched[3]) !== parsed.date()) return "";
+            return normalized;
         },
         isLocked() {
             return !!this.birthday && this.isBeforeBirthday;
