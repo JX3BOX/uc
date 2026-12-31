@@ -965,7 +965,20 @@ export default {
                 /* 卡牌本身不画进旧页面快照：点击后由 #cardFlyer 接管飞入圆环，避免出现两张卡 */
                 g.save();
                 g.globalAlpha = 1;
-                if (T.tip && T.tip.complete && T.tip.naturalWidth) g.drawImage(T.tip, 1746, 1824, 347, 47);
+                if (portrait) {
+                    /* 竖屏旧页提示是顶部文字，快照里同样画在顶部，避免转场时跳回底部 */
+                    g.font = "600 44px \"STSong\", \"SimSun\", \"Songti SC\", serif";
+                    g.textAlign = "center";
+                    g.textBaseline = "middle";
+                    g.shadowColor = "rgba(7,8,20,.95)";
+                    g.shadowBlur = 12;
+                    g.shadowOffsetY = 2;
+                    g.fillStyle = "#ecdfc2";
+                    g.fillText("请点击卡牌", 1920, 223);
+                } else if (T.tip && T.tip.complete && T.tip.naturalWidth) {
+                    var tipTop = parseFloat(clickTip.style.top) || 1824;
+                    g.drawImage(T.tip, 1746, tipTop, 347, 47);
+                }
                 g.restore();
                 return c;
             }

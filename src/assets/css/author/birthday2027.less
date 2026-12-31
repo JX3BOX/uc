@@ -202,6 +202,10 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-stage.focus .b27-page-new, .b27-stage.focus .b27-birthday, .b27-stage.focus .b27-happy, .b27-stage.focus .b27-zodiac-text {
     filter: blur(20px) brightness(.6) saturate(.85);
 }
+/* 点开闪卡时，结局文字位于闪卡后方且不显示文字投影，避免阴影浮在卡面上 */
+.b27-stage.focus .b27-flash-scene { z-index: 20; }
+.b27-stage.focus .b27-zodiac-text,
+.b27-stage.focus .b27-zodiac-text * { text-shadow: none; }
 
 /* ---------- 阶段6：结局文字 ---------- */
 .b27-zodiac-text {
@@ -214,22 +218,23 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-zodiac-text .b27-z-title {
     position: absolute; left: 0; right: 0; top: 132px; white-space: nowrap;
     font-size: 64px; letter-spacing: .2em; color: #f6ead0;
-    text-shadow: 0 0 18px rgba(255,236,190,.45), 0 0 46px rgba(255,225,170,.22);
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 18px rgba(255,236,190,.45), 0 0 46px rgba(255,225,170,.22);
 }
 .b27-zodiac-text .b27-z-title .b27-z-deco { opacity: .65; margin: 0 .35em; letter-spacing: 0; }
 .b27-zodiac-text .b27-z-sub {
     position: absolute; left: 0; right: 0; top: 250px;
     font-size: 58px; letter-spacing: .4em; color: #cfc1a2;
-    text-shadow: 0 0 14px rgba(255,236,190,.25);
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 14px rgba(255,236,190,.25);
 }
 .b27-zodiac-text .b27-z-sign {
     position: absolute; left: 0; right: 0; top: 1492px;
-    font-size: 32px; letter-spacing: .26em; color: #e3d4b1;
-    text-shadow: 0 0 14px rgba(255,236,190,.3);
+    font-size: 42px; letter-spacing: .26em; color: #e3d4b1;
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 14px rgba(255,236,190,.3);
 }
 .b27-zodiac-text .b27-z-wish {
     position: absolute; left: 0; right: 0; top: 1560px; padding: 0 160px;
-    font-size: 26px; letter-spacing: .14em; color: rgba(212,198,167,.8);
+    font-size: 36px; letter-spacing: .14em; color: rgba(212,198,167,.8);
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75);
 }
 
 /* ---------- 背景音乐按钮 ---------- */
@@ -260,12 +265,12 @@ html.env-app .b27-music-btn { top: 14px; }
 .b27-viewport.is-portrait .b27-tip img { display: none; }
 .b27-viewport.is-portrait .b27-tip-txt { display: flex; align-items: center; justify-content: center; position: absolute; inset: 0;
     font-family: "STSong", "SimSun", "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600; color: #ecdfc2;
-    text-shadow: 0 0 14px rgba(255,236,190,.5), 0 0 34px rgba(255,225,170,.22);
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 14px rgba(255,236,190,.5), 0 0 34px rgba(255,225,170,.22);
     white-space: nowrap; animation: b27TipBreath 2s ease-in-out infinite; }
 .b27-viewport.is-portrait .b27-click-tip .b27-tip-txt { font-size: 44px; letter-spacing: .34em; padding-left: .34em; }
 .b27-viewport.is-portrait .b27-choose-tip .b27-tip-txt { font-size: 44px; letter-spacing: .22em; padding-left: .22em; }
 .b27-viewport.is-portrait .b27-logo1 { left: 1500px; top: 610px; width: 840px; height: 905px; }
-.b27-viewport.is-portrait .b27-click-tip, .b27-viewport.is-portrait .b27-choose-tip { top: 1836px; }
+.b27-viewport.is-portrait .b27-click-tip, .b27-viewport.is-portrait .b27-choose-tip { top: 200px; }
 .b27-viewport.is-portrait .b27-ring-wrap { top: 1080px; transform: none; }
 .b27-viewport.is-portrait .b27-flash-scene { left: 1656px; top: 631px; width: 526px; height: 903px; }
 .b27-viewport.is-portrait .b27-flash-glow { left: 1220px; top: 300px; width: 1400px; height: 1560px; }
@@ -276,8 +281,8 @@ html.env-app .b27-music-btn { top: 14px; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-glyph img { height: 240px; opacity: .4; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-title { top: 200px; font-size: 54px; letter-spacing: .02em; white-space: normal; line-height: 1.3; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-sub { top: 322px; font-size: 72px; letter-spacing: .26em; }
-.b27-viewport.is-portrait .b27-zodiac-text .b27-z-sign { top: 1614px; font-size: 36px; letter-spacing: .08em; }
-.b27-viewport.is-portrait .b27-zodiac-text .b27-z-wish { top: 1688px; font-size: 34px; letter-spacing: .02em; padding: 0 24px; }
+.b27-viewport.is-portrait .b27-zodiac-text .b27-z-sign { top: 1614px; font-size: 46px; letter-spacing: .08em; }
+.b27-viewport.is-portrait .b27-zodiac-text .b27-z-wish { top: 1688px; font-size: 42px; letter-spacing: .02em; padding: 0 24px; }
 
 /* ---------- 底部轮播条：细线 + 菱形节点（只看已到达阶段，点击可回溯，不能快进） ---------- */
 .b27-timeline { position: absolute; left: 50%; bottom: 56px; width: 1100px; height: 56px; transform: translateX(-50%); z-index: 80; pointer-events: none; }
@@ -316,12 +321,12 @@ html.env-app .b27-music-btn { top: 14px; }
 
 /* 非生日当天的缺省提示文案（桌面与竖屏共用） */
 .b27-page.b27-locked .b27-choose-tip { top: 1740px; }
-.b27-page.b27-locked .b27-viewport.is-portrait .b27-choose-tip { top: 1760px; }
+.b27-page.b27-locked .b27-viewport.is-portrait .b27-choose-tip { top: 200px; }
 .b27-page.b27-locked .b27-choose-tip img { display: none; }
 .b27-page.b27-locked .b27-choose-tip .b27-tip-txt {
     display: flex; align-items: center; justify-content: center; position: absolute; inset: 0;
     font-family: "STSong", "SimSun", "Songti SC", "Noto Serif CJK SC", serif; font-weight: 600; color: #ecdfc2;
-    text-shadow: 0 0 14px rgba(255,236,190,.5), 0 0 34px rgba(255,225,170,.22);
+    text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 14px rgba(255,236,190,.5), 0 0 34px rgba(255,225,170,.22);
     white-space: nowrap; animation: b27TipBreath 2s ease-in-out infinite;
     font-size: 40px; letter-spacing: .14em; padding-left: .14em;
 }
@@ -343,3 +348,4 @@ html.env-app .b27-music-btn { top: 14px; }
 }
 .b27-page.b27-mobile .b27-intro-card { transition: none; }
 .b27-page.b27-mobile .b27-intro-card:hover { animation: none; }
+.b27-page.b27-mobile .b27-music-btn { display: none; }
