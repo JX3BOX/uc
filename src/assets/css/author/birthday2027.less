@@ -1,10 +1,9 @@
-/* =============================================================
- * 2027 生日贺卡 · 星轨流转
- * 页面布局 / 视觉样式 / 响应式适配
- * 所有选择器均以 .b27- / .birthday-page-2027 命名空间隔离，避免影响其他页面
- * ============================================================= */
+﻿/* =============================================================
+ * 2027 鐢熸棩璐哄崱 路 鏄熻建娴佽浆
+ * 椤甸潰甯冨眬 / 瑙嗚鏍峰紡 / 鍝嶅簲寮忛€傞厤
+ * 鎵€鏈夐€夋嫨鍣ㄥ潎浠?.b27- / .birthday-page-2027 鍛藉悕绌洪棿闅旂锛岄伩鍏嶅奖鍝嶅叾浠栭〉闈? * ============================================================= */
 
-/* ---------- UC 页面壳与公共 Header / Footer 布局 ---------- */
+/* ---------- UC 椤甸潰澹充笌鍏叡 Header / Footer 甯冨眬 ---------- */
 .birthday-page-2027 {
     display: flex;
     flex-direction: column;
@@ -44,7 +43,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
     padding-top: 0;
 }
 
-/* ---------- 舞台根容器 ---------- */
+/* ---------- 鑸炲彴鏍瑰鍣?---------- */
 .b27-page {
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -71,7 +70,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
     touch-action: none;
     overscroll-behavior: none;
 }
-/* 3840 x 2160 舞台，按视口等比缩放 */
+/* 3840 x 2160 鑸炲彴锛屾寜瑙嗗彛绛夋瘮缂╂斁 */
 .b27-stage {
     width: 3840px;
     height: 2160px;
@@ -84,17 +83,17 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-stars { position: absolute; inset: 0; width: 3840px; height: 2160px; pointer-events: none; }
 .b27-fx-defs { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 
-/* 扫掠转场：整页放在 .b27-world 里，点击卡牌时页面朝波源凹进去，彩色光波扫过、下一页从后面露出 */
+/* 鎵帬杞満锛氭暣椤垫斁鍦?.b27-world 閲岋紝鐐瑰嚮鍗＄墝鏃堕〉闈㈡湞娉㈡簮鍑硅繘鍘伙紝褰╄壊鍏夋尝鎵繃銆佷笅涓€椤典粠鍚庨潰闇插嚭 */
 .b27-world { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; will-change: transform; }
 .b27-page-old, .b27-page-new { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; pointer-events: none; }
 .b27-sweep-canvas { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; pointer-events: none; display: none; }
 
-/* ---------- 阶段1：开场文字 ---------- */
+/* ---------- 闃舵1锛氬紑鍦烘枃瀛?---------- */
 .b27-open-text { position: absolute; left: 1200px; top: 1062px; width: 1439px; height: 53px; opacity: 0; pointer-events: none; }
 .b27-open-text img { width: 100%; height: 100%; display: block; }
 .b27-open-text span { display: none; }
 
-/* ---------- 阶段2：jx3box_logo.svg 路径修剪入场（沿路径描边画出），涟漪出现后淡出消失 ---------- */
+/* ---------- 闃舵2锛歫x3box_logo.svg 璺緞淇壀鍏ュ満锛堟部璺緞鎻忚竟鐢诲嚭锛夛紝娑熸吉鍑虹幇鍚庢贰鍑烘秷澶?---------- */
 .b27-logo1 {
     position: absolute; left: 1266px; top: 358px; width: 1308px; height: 1409px;
     opacity: 0; pointer-events: none; overflow: visible; display: block;
@@ -108,7 +107,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-logo1.drawn { filter: drop-shadow(0 0 1px rgba(255,255,255,.28)) drop-shadow(0 0 5px rgba(210,200,255,.12)); }
 .b27-logo1.drawn path { stroke: rgba(240,226,198,.52); stroke-width: .36; }
 
-/* ---------- 阶段3：单卡 + 点击提示 ---------- */
+/* ---------- 闃舵3锛氬崟鍗?+ 鐐瑰嚮鎻愮ず ---------- */
 .b27-intro-wrap {
     position: absolute; left: 1588px; top: 582px; width: 666px; height: 1003px;
     opacity: 0; cursor: pointer; pointer-events: auto; will-change: transform, opacity;
@@ -149,7 +148,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 @keyframes b27TipBreath { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 .b27-click-tip { left: 1746px; top: 1824px; width: 347px; height: 47px; }
 
-/* ---------- 阶段4：12 张围圆 ---------- */
+/* ---------- 闃舵4锛?2 寮犲洿鍦?---------- */
 .b27-zone { position: absolute; left: 840px; top: 0; width: 2160px; height: 2160px; perspective: 3200px; pointer-events: none; }
 .b27-zone.active { pointer-events: auto; }
 .b27-ring-wrap { position: absolute; left: 1080px; top: 950px; width: 0; height: 0; transform: rotateX(-14deg); transform-style: preserve-3d; }
@@ -162,7 +161,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-ring-card.pickable { cursor: pointer; }
 .b27-choose-tip { left: 1596px; top: 1824px; width: 647px; height: 46px; transition: opacity .5s; }
 
-/* ---------- 阶段5：正面卡 + 生日快乐 ---------- */
+/* ---------- 闃舵5锛氭闈㈠崱 + 鐢熸棩蹇箰 ---------- */
 .b27-flash-scene {
     position: absolute; left: 1684px; top: 680px; width: 470px; height: 806px;
     perspective: 2200px; opacity: 0; pointer-events: none; transition: opacity .4s;
@@ -203,7 +202,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
     filter: blur(20px) brightness(.6) saturate(.85);
 }
 
-/* ---------- 阶段6：结局文字 ---------- */
+/* ---------- 闃舵6锛氱粨灞€鏂囧瓧 ---------- */
 .b27-zodiac-text {
     position: absolute; left: 1099px; top: 194px; width: 1642px; height: 1772px;
     opacity: 0; pointer-events: none; text-align: center;
@@ -219,7 +218,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-zodiac-text .b27-z-title .b27-z-deco { opacity: .65; margin: 0 .35em; letter-spacing: 0; }
 .b27-zodiac-text .b27-z-sub {
     position: absolute; left: 0; right: 0; top: 250px;
-    font-size: 29px; letter-spacing: .4em; color: #cfc1a2;
+    font-size: 58px; letter-spacing: .4em; color: #cfc1a2;
     text-shadow: 0 0 14px rgba(255,236,190,.25);
 }
 .b27-zodiac-text .b27-z-sign {
@@ -232,7 +231,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
     font-size: 26px; letter-spacing: .14em; color: rgba(212,198,167,.8);
 }
 
-/* ---------- 背景音乐按钮 ---------- */
+/* ---------- 鑳屾櫙闊充箰鎸夐挳 ---------- */
 .b27-music-btn {
     position: fixed; right: 24px; top: calc(@header-height + 14px); z-index: 50;
     width: 40px; height: 40px; border-radius: 50%; padding: 0;
@@ -250,7 +249,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-music-btn.hidden { display: none; }
 html.env-app .b27-music-btn { top: 14px; }
 
-/* ================= 竖屏（手机）排版 ================= */
+/* ================= 绔栧睆锛堟墜鏈猴級鎺掔増 ================= */
 .b27-viewport.is-portrait .b27-open-text { left: 1440px; top: 998px; width: 960px; height: 60px; }
 .b27-viewport.is-portrait .b27-open-text img { display: none; }
 .b27-viewport.is-portrait .b27-open-text span { display: block; white-space: nowrap; text-align: center; line-height: 60px;
@@ -275,11 +274,11 @@ html.env-app .b27-music-btn { top: 14px; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-glyph { top: 1568px; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-glyph img { height: 240px; opacity: .4; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-title { top: 200px; font-size: 54px; letter-spacing: .02em; white-space: normal; line-height: 1.3; }
-.b27-viewport.is-portrait .b27-zodiac-text .b27-z-sub { top: 322px; font-size: 36px; letter-spacing: .26em; }
+.b27-viewport.is-portrait .b27-zodiac-text .b27-z-sub { top: 322px; font-size: 72px; letter-spacing: .26em; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-sign { top: 1614px; font-size: 36px; letter-spacing: .08em; }
 .b27-viewport.is-portrait .b27-zodiac-text .b27-z-wish { top: 1688px; font-size: 34px; letter-spacing: .02em; padding: 0 24px; }
 
-/* ---------- 底部轮播条：细线 + 菱形节点（只看已到达阶段，点击可回溯，不能快进） ---------- */
+/* ---------- 搴曢儴杞挱鏉★細缁嗙嚎 + 鑿卞舰鑺傜偣锛堝彧鐪嬪凡鍒拌揪闃舵锛岀偣鍑诲彲鍥炴函锛屼笉鑳藉揩杩涳級 ---------- */
 .b27-timeline { position: absolute; left: 50%; bottom: 56px; width: 1100px; height: 56px; transform: translateX(-50%); z-index: 80; pointer-events: none; }
 .b27-timeline .b27-tl-line { position: absolute; left: 30px; right: 30px; top: 50%; height: 2px; margin-top: -1px; background: rgba(232,218,190,.2); border-radius: 2px; }
 .b27-timeline .b27-tl-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 2px;
@@ -295,12 +294,12 @@ html.env-app .b27-music-btn { top: 14px; }
 .b27-timeline .b27-tl-node.current::before { background: #ffedc0; border-color: #fff6dd; animation: b27TlPulse 1.9s ease-in-out infinite; }
 .b27-timeline .b27-tl-node.done:hover::before { background: #fff3d4; transform: rotate(45deg) scale(1.22); box-shadow: 0 0 16px rgba(255,236,190,.95); }
 @keyframes b27TlPulse { 0%, 100% { box-shadow: 0 0 10px rgba(255,236,190,.6); } 50% { box-shadow: 0 0 20px rgba(255,236,190,.95), 0 0 34px rgba(255,224,150,.45); } }
-.b27-viewport.is-portrait .b27-timeline { bottom: 190px; } /* 避开右下角音乐按钮 */
+.b27-viewport.is-portrait .b27-timeline { bottom: 190px; } /* 閬垮紑鍙充笅瑙掗煶涔愭寜閽?*/
 .b27-viewport.is-portrait .b27-timeline .b27-tl-line { left: 46px; right: 46px; }
 .b27-viewport.is-portrait .b27-timeline .b27-tl-node { width: 76px; height: 76px; margin: -38px 0 0 -38px; }
 .b27-viewport.is-portrait .b27-timeline .b27-tl-node::before { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
-/* ---------- 非生日当天：锁定第 4、5 阶段（锁图标 + 缺省文案） ---------- */
+/* ---------- 闈炵敓鏃ュ綋澶╋細閿佸畾绗?4銆? 闃舵锛堥攣鍥炬爣 + 缂虹渷鏂囨锛?---------- */
 .b27-timeline .b27-tl-node.locked { cursor: not-allowed; }
 .b27-timeline .b27-tl-node.locked::before {
     content: '';
@@ -314,7 +313,7 @@ html.env-app .b27-music-btn { top: 14px; }
 }
 .b27-viewport.is-portrait .b27-timeline .b27-tl-node.locked::before { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
 
-/* 非生日当天的缺省提示文案（桌面与竖屏共用） */
+/* 闈炵敓鏃ュ綋澶╃殑缂虹渷鎻愮ず鏂囨锛堟闈笌绔栧睆鍏辩敤锛?*/
 .b27-page.b27-locked .b27-choose-tip { top: 1740px; }
 .b27-page.b27-locked .b27-viewport.is-portrait .b27-choose-tip { top: 1760px; }
 .b27-page.b27-locked .b27-choose-tip img { display: none; }
@@ -326,7 +325,7 @@ html.env-app .b27-music-btn { top: 14px; }
     font-size: 40px; letter-spacing: .14em; padding-left: .14em;
 }
 
-/* ---------- 移动端性能优化：减少重滤镜、无限阴影动画与多余合成层 ---------- */
+/* ---------- 绉诲姩绔€ц兘浼樺寲锛氬噺灏戦噸婊ら暅銆佹棤闄愰槾褰卞姩鐢讳笌澶氫綑鍚堟垚灞?---------- */
 .b27-page.b27-mobile .b27-logo1 {
     filter: none;
     transition: opacity 1.1s ease;
@@ -343,3 +342,4 @@ html.env-app .b27-music-btn { top: 14px; }
 }
 .b27-page.b27-mobile .b27-intro-card { transition: none; }
 .b27-page.b27-mobile .b27-intro-card:hover { animation: none; }
+
