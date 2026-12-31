@@ -57,7 +57,7 @@
                     <el-button
                         class="u-btn"
                         type="primary"
-                        :disabled="!form.email || sendLoading"
+                        :disabled="sendDisabled"
                         icon="Position"
                         :loading="sendLoading"
                         @click="bind"
@@ -84,6 +84,7 @@
 
 <script>
 import { sendVerifyEmail, sendBindEmail, checkEmailAvailable, sendUnbindEmailCode, unbindEmail } from "@/service/dashboard/profile";
+import { isValidEmail } from "@/utils/account/validators.js";
 export default {
     name: "email_dialog",
     props: {
@@ -121,6 +122,9 @@ export default {
 
             hasSendBindEmail: false,
             lastSentEmail: "",
+            emailCheckStatus: "idle",
+            emailRequestId: 0,
+            emailCheckTimer: null,
 
             isPhone: window.innerWidth < 768,
             visible: false,
@@ -141,12 +145,43 @@ export default {
         },
     },
     computed: {
+        sendDisabled() {
+            return !this.form.email || this.sendLoading || this.emailCheckStatus !== "valid";
+        },
         canSubmit() {
             return this.loading || !this.form.code || !this.form.email || this.form.email !== this.lastSentEmail;
         },
     },
     methods: {
+        clearEmailCheckTimer() {
+            if (this.emailCheckTimer !== null) {
+                clearTimeout(this.emailCheckTimer);
+                this.emailCheckTimer = null;
+            }
+        },
+        scheduleEmailValidation() {
+            this.clearEmailCheckTimer();
+            if (!isValidEmail(this.form.email)) {
+                return;
+            }
+            this.emailCheckTimer = setTimeout(() => {
+                this.emailCheckTimer = null;
+                this.$refs.form?.validateField("email")?.catch(() => {
+                    this.emailCheckStatus = "invalid";
+                });
+            }, 350);
+        },
+        getRequestError(error) {
+            const payload = error?.data ?? error?.response?.data ?? null;
+            return {
+                code: payload?.code ?? null,
+                msg: String(payload?.msg ?? "").trim(),
+            };
+        },
         resetForm() {
+            this.clearEmailCheckTimer();
+            this.emailRequestId++;
+            this.emailCheckStatus = "idle";
             this.form.email = this.email && !this.verified ? this.email : "";
             this.form.code = "";
             this.hasSendBindEmail = false;
@@ -156,6 +191,11 @@ export default {
             this.unbindLoading = false;
             this.$nextTick(() => {
                 this.$refs.form?.clearValidate();
+                if (this.visible && this.form.email) {
+                    this.$refs.form?.validateField("email")?.catch(() => {
+                        this.emailCheckStatus = "invalid";
+                    });
+                }
             });
         },
         handleClose(done) {
@@ -166,49 +206,83 @@ export default {
             this.visible = false;
         },
         onEmailInput() {
+            this.clearEmailCheckTimer();
+            this.emailRequestId++;
+            this.emailCheckStatus = "idle";
             if (this.hasSendBindEmail) {
                 this.hasSendBindEmail = false;
                 this.lastSentEmail = "";
                 this.form.code = "";
             }
             this.$refs.form?.clearValidate(["email", "code"]);
+            this.scheduleEmailValidation();
         },
         checkEmail(rule, value, callback) {
-            if (!value) {
+            const normalizedValue = String(value ?? "").trim();
+            if (!normalizedValue) {
+                this.emailCheckStatus = "idle";
                 return callback();
             }
-            if (value === this.email && this.verified) {
+            if (!isValidEmail(normalizedValue)) {
+                this.emailCheckStatus = "invalid";
+                return callback(new Error(this.$t("dashboard.email.invalid")));
+            }
+            const isSameEmail = normalizedValue.toLowerCase() === String(this.email ?? "").trim().toLowerCase();
+            if (isSameEmail && this.verified) {
+                this.emailCheckStatus = "invalid";
                 return callback(new Error(this.$t("dashboard.email.sameEmail")));
             }
-            if (value === this.email && !this.verified) {
-                return callback();
-            }
-            checkEmailAvailable(value)
+            const requestId = ++this.emailRequestId;
+            this.emailCheckStatus = "checking";
+            checkEmailAvailable(normalizedValue)
                 .then((res) => {
-                    if (res.data.data?.isExist) {
-                        callback(new Error(this.$t("dashboard.email.alreadyBound")));
-                    } else {
-                        callback();
+                    if (requestId !== this.emailRequestId || normalizedValue !== this.form.email) {
+                        return callback();
                     }
+                    const data = res?.data?.data ?? {};
+                    if (data.allowed === false) {
+                        this.emailCheckStatus = "invalid";
+                        return callback(new Error(this.$t("dashboard.email.providerUnsupported")));
+                    }
+                    if (!(isSameEmail && !this.verified) && data.isExist) {
+                        this.emailCheckStatus = "invalid";
+                        return callback(new Error(this.$t("dashboard.email.alreadyBound")));
+                    }
+                    this.emailCheckStatus = "valid";
+                    return callback();
                 })
-                .catch(() => {
+                .catch((err) => {
+                    console.error("[email_dialog] checkEmailAvailable failed:", err);
+                    if (requestId === this.emailRequestId) {
+                        this.emailCheckStatus = "invalid";
+                    }
                     callback(new Error(this.$t("dashboard.email.checkFailed")));
                 });
         },
         bind() {
-            this.$refs.form.validate((valid) => {
-                if (valid) {
+            if (this.sendDisabled) {
+                return;
+            }
+            this.$refs.form?.validate((valid) => {
+                if (valid && this.emailCheckStatus === "valid") {
                     this.sendLoading = true;
                     sendBindEmail({
                         email: this.form.email,
                     })
-                        .then((res) => {
+                        .then(() => {
                             this.hasSendBindEmail = true;
                             this.lastSentEmail = this.form.email;
                             this.form.code = "";
                         })
-                        .catch(() => {
-                            this.$message.error(this.$t("dashboard.email.sendFailed"));
+                        .catch((error) => {
+                            const { code, msg } = this.getRequestError(error);
+                            console.error("[email_dialog] sendBindEmail failed:", error);
+                            if (code === 20057 || code === 99999) {
+                                this.emailCheckStatus = "invalid";
+                                this.$message.error(this.$t("dashboard.email.providerUnsupported"));
+                            } else {
+                                this.$message.error(msg !== "" ? msg : this.$t("dashboard.email.sendFailed"));
+                            }
                         })
                         .finally(() => {
                             this.sendLoading = false;
@@ -228,13 +302,15 @@ export default {
 
             this.loading = true;
             sendVerifyEmail(this.form.code)
-                .then((res) => {
+                .then(() => {
                     this.$emit("update");
                     this.$message.success(this.$t("dashboard.email.bindSuccess"));
                     this.handleClose();
                 })
-                .catch(() => {
-                    this.$message.error(this.$t("dashboard.email.bindFailed"));
+                .catch((error) => {
+                    const { msg } = this.getRequestError(error);
+                    console.error("[email_dialog] sendVerifyEmail failed:", error);
+                    this.$message.error(msg !== "" ? msg : this.$t("dashboard.email.bindFailed"));
                 })
                 .finally(() => {
                     this.loading = false;
@@ -267,12 +343,21 @@ export default {
                 this.handleClose();
             } catch (error) {
                 if (error !== "cancel" && error !== "close") {
-                    this.$message.error(error?.response?.data?.msg || this.$t("dashboard.email.unbindFailed"));
+                    const { code, msg } = this.getRequestError(error);
+                    console.error("[email_dialog] handleUnbind failed:", error);
+                    if (code === 20057 || code === 99999) {
+                        this.$message.error(this.$t("dashboard.email.providerUnsupported"));
+                    } else {
+                        this.$message.error(msg !== "" ? msg : this.$t("dashboard.email.unbindFailed"));
+                    }
                 }
             } finally {
                 this.unbindLoading = false;
             }
         },
+    },
+    beforeUnmount() {
+        this.clearEmailCheckTimer();
     },
 };
 </script>

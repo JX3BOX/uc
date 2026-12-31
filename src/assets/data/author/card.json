@@ -175,5 +175,11 @@
         "type": "spring_two",
         "component": "CardSpringTwo",
         "imgList": ["text1.png", "text2.png","text3.png","text4.png"]
+    },
+    "36": {
+        "name": "2026魔盒周年庆",
+        "key": "box2026",
+        "type": "anniversary7",
+        "component": "CardAnniversary7"
     }
 }

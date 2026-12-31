@@ -325,6 +325,7 @@ export default {
         sendVerification: "Send verification email",
         providerTip:
             "Only common email suffixes are supported, and some email service providers may not receive verification emails.",
+        providerUnsupported: "This email domain is not supported. Please use a common email provider.",
         confirmBind: "Confirm binding",
         sameEmail: "The same email address cannot be verified repeatedly",
         alreadyBound: "Email has been bound",

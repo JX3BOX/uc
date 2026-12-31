@@ -40,6 +40,12 @@ export default {
             reward6Description: "Dùng trong lịch, thanh bên, thẻ nhắc tên, hồ sơ và bình luận",
         },
     },
+    anniversary7: {
+        title: "Công viên kỷ niệm 7 năm JX3BOX",
+        enter: "Vào công viên",
+        claim: "Nhận ngay",
+        received: "Đã nhận thiệp kỷ niệm và {count} điểm!",
+    },
     holiday: {
         midAutumn: "Tết Trung thu vui vẻ!",
         merryChristmas: "Giáng sinh vui vẻ!",

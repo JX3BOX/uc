@@ -1,3 +1,5 @@
+import { normalizeRedirectUrl } from "@/utils/account/redirect.js";
+
 export const directMixins = {
     data() {
         return {
@@ -10,7 +12,7 @@ export const directMixins = {
     mounted() {
         // 其它页面带redirect跳转过来时
         let search = new URLSearchParams(location.search);
-        let redirect = search.get("redirect");
+        let redirect = normalizeRedirectUrl(search.get("redirect"));
         if (redirect) {
             sessionStorage.setItem("redirect", redirect);
         }
@@ -20,8 +22,8 @@ export const directMixins = {
     methods: {
         checkDirect: function () {
             // 读取sessionStorage中的redirect
-            const redirect = sessionStorage.getItem("redirect");
-            if (redirect && redirect.startsWith("http")) {
+            const redirect = normalizeRedirectUrl(sessionStorage.getItem("redirect"));
+            if (redirect) {
                 this.redirect = redirect;
                 this.redirect_button = this.$t("account.common.redirectingSoon");
             } else {
@@ -34,7 +36,7 @@ export const directMixins = {
         skip: function () {
             if (this.redirect) {
                 setTimeout(() => {
-                    location.href = decodeURIComponent(this.redirect);
+                    location.href = this.redirect;
                 }, 1200);
             }
         }

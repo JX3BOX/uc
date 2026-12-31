@@ -47,6 +47,11 @@ export default {
             keywords: "剑网3,魔盒,JX3BOX,账号,登录",
             description: "JX3BOX 账号登录页面。",
         },
+        authorize: {
+            title: "应用授权登录",
+            keywords: "剑网3,魔盒,JX3BOX,账号,应用授权,登录",
+            description: "JX3BOX 应用授权登录确认页面。",
+        },
         register: {
             title: "注册",
             keywords: "剑网3,魔盒,JX3BOX,账号,注册",

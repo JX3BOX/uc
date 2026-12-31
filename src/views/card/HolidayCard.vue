@@ -1,16 +1,17 @@
 <template>
-    <AppLayout>
-        <div class="m-main m-index-popup">
+    <component :is="isTicket ? 'div' : 'AppLayout'">
+        <div class="m-main m-index-popup" :class="{ 'is-anniversary-ticket': isTicket }">
             <component v-if="ready" :is="event_component" :data="component_data" @close="close" />
             <div v-else class="m-card-state">
                 <span v-if="loading">{{ $t("card.common.loading") }}</span>
                 <template v-else>
                     <span>{{ errorMessage || $t("card.common.loadFailed") }}</span>
+                    <el-button v-if="isTicket" @click="close">{{ $t("card.common.close") }}</el-button>
                     <el-button type="primary" @click="load">{{ $t("card.common.retry") }}</el-button>
                 </template>
             </div>
         </div>
-    </AppLayout>
+    </component>
 </template>
 
 <script>
@@ -32,6 +33,7 @@ import CardAutumn from "@/components/card/holiday/CardAutumn.vue";
 import DoubleScreen from "@/components/card/holiday/DoubleScreen.vue";
 import OneScreen from "@/components/card/holiday/OneScreen.vue";
 import Anniversary from "@/components/card/holiday/CardAnniversary.vue";
+import CardAnniversary7 from "@/components/card/holiday/CardAnniversary7.vue";
 import User from "@jx3box/jx3box-common/js/user";
 
 export default {
@@ -51,6 +53,7 @@ export default {
         DoubleScreen,
         OneScreen,
         Anniversary,
+        CardAnniversary7,
     },
     data: function () {
         return {
@@ -99,10 +102,14 @@ export default {
         event_component() {
             return this.cardType[this.event_id]?.component;
         },
+        isTicket() {
+            return this.event_component === "CardAnniversary7";
+        },
         // 组件数据
         component_data() {
             const _data = {
                 anniversary: this.anniversary_data,
+                anniversary7: { count: this.fontCount },
                 default: this.default_data,
                 children: this.children_data,
                 spring: this.spring_data,
@@ -250,6 +257,17 @@ export default {
         },
     },
     watch: {
+        // 首页 iframe 自带白底和阴影。同源嵌入时让票券浮在首页原有遮罩上。
+        isTicket: {
+            immediate: true,
+            handler(active, previous, onCleanup) {
+                const frame = window.frameElement;
+                if (!active || !frame?.classList.contains("m-holiday-iframe")) return;
+                const { backgroundColor, boxShadow } = frame.style;
+                Object.assign(frame.style, { backgroundColor: "transparent", boxShadow: "none" });
+                onCleanup(() => Object.assign(frame.style, { backgroundColor, boxShadow }));
+            },
+        },
         my_card_id: {
             handler: function (id) {
                 if (!id) return this.goBack();
@@ -284,7 +302,7 @@ export default {
                     this.errorMessage = this.$t("card.common.notFound");
                     return;
                 }
-                this.ready = Boolean(this.event_component && this.active_event);
+                this.ready = Boolean(this.event_component && this.active_event) && (!this.isTicket || this.fontCount > 0);
                 if (!this.ready) {
                     this.errorMessage = this.$t("card.common.notFound");
                 }
@@ -316,6 +334,14 @@ export default {
     height: 100dvh;
     overflow: hidden;
     background-color: #24292e;
+}
+.m-main.m-index-popup.is-anniversary-ticket {
+    min-height: 0;
+    min-width: 0;
+    background: transparent;
+    .m-card-state {
+        background: rgba(28, 24, 55, 0.7);
+    }
 }
 .m-card-state {
     box-sizing: border-box;

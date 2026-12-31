@@ -1,0 +1,133 @@
+.m-authorize {
+    .m-authorize-head {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .u-authorize-title {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: #1f2937;
+    }
+
+    .u-authorize-subtitle {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #6b7280;
+    }
+
+    .m-authorize-account {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        background-color: #f9fafb;
+
+        .u-account-avatar {
+            flex-shrink: 0;
+            border: 1px solid #e5e7eb;
+            background-color: #fff;
+        }
+
+        .u-account-meta {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .u-account-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #111827;
+            line-height: 1.35;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .u-account-sub {
+            margin-top: 2px;
+            font-size: 12px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    }
+
+    .m-authorize-scopes {
+        padding: 14px 16px;
+        margin-bottom: 16px;
+        border: 1px solid #ebeef5;
+        border-radius: 8px;
+        background-color: #ffffff;
+
+        .u-scopes-title {
+            margin: 0 0 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .u-scopes-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .u-scope-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #4b5563;
+
+            & + .u-scope-item {
+                margin-top: 6px;
+            }
+
+            .el-icon-check {
+                color: @v4primary;
+                font-weight: 700;
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    .u-authorize-alert {
+        margin-bottom: 14px;
+    }
+
+    .u-authorize-tip {
+        margin: 12px 0 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #6b7280;
+    }
+
+    .m-authorize-actions {
+        margin-top: 14px;
+
+        .u-confirm-btn {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .m-authorize-sub-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+
+            .el-button {
+                flex: 1;
+                margin-left: 0;
+            }
+        }
+    }
+}
