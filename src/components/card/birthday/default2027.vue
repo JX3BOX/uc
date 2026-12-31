@@ -93,7 +93,7 @@
                         <div class="b27-z-glyph" aria-hidden="true"><img :src="zodiacLogo" alt="" /></div>
                         <div class="b27-z-title">
                             <span class="b27-z-deco">–</span>
-                            <span ref="zTitle">亲爱的：{{ titleName }}</span>
+                            <span ref="zTitle">亲爱的{{ titleName }}</span>
                             <span class="b27-z-deco">–</span>
                         </div>
                         <div ref="zSub" class="b27-z-sub">生日快乐</div>
@@ -238,10 +238,20 @@ export default {
         },
         isBeforeBirthday() {
             if (!this.birthday) return false;
-            return dayjs().format("MM-DD") < this.birthday.slice(5);
+            /* 以贺卡年份的生日为激活日：生日前锁定，生日当天及之后长期可查看 */
+            const year = this.eventYear;
+            if (!year) return dayjs().format("MM-DD") < this.birthday.slice(5);
+            const target = dayjs(`${year}-${this.birthday.slice(5)}`);
+            if (!target.isValid()) return false;
+            return dayjs().format("YYYY-MM-DD") < target.format("YYYY-MM-DD");
         },
         isLocked() {
             return !!this.birthday && this.isBeforeBirthday;
+        },
+        eventYear() {
+            const skin = String(this.data?.skin || this.$route?.query?.skin || "");
+            const matched = skin.match(/default(\d{4})/);
+            return matched ? Number(matched[1]) : 0;
         },
         isMobile() {
             if (typeof window === "undefined") return false;
