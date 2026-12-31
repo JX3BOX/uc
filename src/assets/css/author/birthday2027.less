@@ -82,7 +82,6 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 }
 .b27-bg { position: absolute; inset: 0; width: 3840px; height: 2160px; object-fit: cover; }
 .b27-stars { position: absolute; inset: 0; width: 3840px; height: 2160px; pointer-events: none; }
-.b27-fx-defs { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 
 /* 扫掠转场：整页放在 .b27-world 里，点击卡牌时页面朝波源凹进去，彩色光波扫过、下一页从后面露出 */
 .b27-world { position: absolute; left: 0; top: 0; width: 3840px; height: 2160px; will-change: transform; }
@@ -175,6 +174,8 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-flash-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .b27-flash-face img { width: 100%; height: 100%; display: block; }
 .b27-flash-back { transform: rotateY(180deg); }
+.b27-flash-inner:not(.is-back) .b27-flash-back,
+.b27-flash-inner.is-back .b27-flash-front { visibility: hidden; }
 
 .b27-fx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .b27-fx.b27-pearl-tone { mix-blend-mode: soft-light; opacity: .24; }
@@ -186,6 +187,10 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-fx.b27-foil-uv { mix-blend-mode: color-dodge; filter: brightness(1.18) contrast(1.15); }
 .b27-card-holo { mix-blend-mode: color-dodge; opacity: calc(.14 + .28 * var(--lit, 0)); filter: saturate(1.5) contrast(1.12) hue-rotate(var(--holo-hue, 0deg)); }
 .b27-card-glare { mix-blend-mode: soft-light; opacity: calc(.22 + .36 * var(--lit, 0)); filter: brightness(1.06) contrast(1.12); }
+/* WebKit 多层 color-dodge 会产生过亮色块。保留原蒙版、动态色相和光照强度。 */
+@supports (-webkit-backdrop-filter: blur(1px)) or (-webkit-touch-callout: none) {
+    .b27-fx.b27-foil-holo, .b27-fx.b27-foil-uv, .b27-fx.b27-card-holo { mix-blend-mode: screen; }
+}
 .b27-gloss { mix-blend-mode: screen; opacity: var(--go, .16); }
 .b27-birthday { position: absolute; left: 622px; top: 790px; width: 1029px; height: 642px; opacity: 0; pointer-events: none; }
 .b27-happy { position: absolute; left: 2212px; top: 784px; width: 927px; height: 570px; opacity: 0; pointer-events: none; }
@@ -216,7 +221,7 @@ html.env-app .birthday-page-2027 .p-birthday.b27-page.b27-stage-on {
 .b27-zodiac-text .b27-z-glyph { position: absolute; left: 0; right: 0; top: 1322px; display: flex; justify-content: center; pointer-events: none; }
 .b27-zodiac-text .b27-z-glyph img { height: 280px; width: auto; display: block; opacity: .42; filter: drop-shadow(0 0 16px rgba(200,204,255,.22)); }
 .b27-zodiac-text .b27-z-title {
-    position: absolute; left: 0; right: 0; top: 132px; white-space: nowrap;
+    position: absolute; left: 0; right: 0; top: 132px; white-space: normal; overflow-wrap: anywhere;
     font-size: 64px; letter-spacing: .2em; color: #f6ead0;
     text-shadow: 0 2px 4px rgba(7,8,20,.98), 0 0 12px rgba(7,8,20,.95), 0 0 24px rgba(7,8,20,.75), 0 0 18px rgba(255,236,190,.45), 0 0 46px rgba(255,225,170,.22);
 }
@@ -348,4 +353,3 @@ html.env-app .b27-music-btn { top: 14px; }
 }
 .b27-page.b27-mobile .b27-intro-card { transition: none; }
 .b27-page.b27-mobile .b27-intro-card:hover { animation: none; }
-.b27-page.b27-mobile .b27-music-btn { display: none; }

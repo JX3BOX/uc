@@ -6,15 +6,7 @@
         </template>
         <span v-else-if="!data">{{ $t("card.common.loading") }}</span>
         <template v-else-if="birthday">
-            <svg class="b27-fx-defs" width="0" height="0" aria-hidden="true">
-                <filter id="b27FxLumW" color-interpolation-filters="sRGB">
-                    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.3333 0.3333 0.3333 0 0" />
-                </filter>
-                <filter id="b27FxLumB" color-interpolation-filters="sRGB">
-                    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.3333 -0.3333 -0.3333 0 1" />
-                </filter>
-            </svg>
-            <div ref="viewport" class="b27-viewport">
+            <div :key="stageKey" ref="viewport" class="b27-viewport">
                 <div ref="stage" class="b27-stage">
                     <!-- 新页面：围圆选牌（在旧页面后面，扫掠时旧页面往里弯 / 被彩色光波扫掉，它从后面露出来，全程实时运行） -->
                     <div ref="pageNew" class="b27-page-new">
@@ -70,7 +62,7 @@
                     <div ref="flashScene" class="b27-flash-scene">
                         <div ref="flashInner" class="b27-flash-inner">
                             <div ref="flashFront" class="b27-flash-face b27-flash-front">
-                                <img ref="flashImg" :src="flashImgSrc" alt="" @error="onResultImageError" />
+                                <img v-if="!isLocked" ref="flashImg" :src="flashImgSrc" alt="" @error="onResultImageError" />
                                 <canvas ref="pearlTone" class="b27-fx b27-pearl-tone" width="352" height="604" aria-hidden="true"></canvas>
                                 <canvas ref="pearlGrain" class="b27-fx b27-pearl-grain" width="352" height="604" aria-hidden="true"></canvas>
                                 <canvas ref="foilGold" class="b27-fx b27-foil-gold" width="352" height="604" aria-hidden="true"></canvas>
@@ -90,13 +82,13 @@
                     <img ref="birthday" class="b27-birthday" :src="imgPath + 'birthday.png'" alt="" />
                     <img ref="happy" class="b27-happy" :src="imgPath + 'happy.png'" alt="" />
                     <div ref="zodiacText" class="b27-zodiac-text">
-                        <div class="b27-z-glyph" aria-hidden="true"><img :src="zodiacLogo" alt="" /></div>
+                        <div class="b27-z-glyph" aria-hidden="true"><img v-if="!isLocked" :src="zodiacLogo" alt="" /></div>
                         <div class="b27-z-title">
                             <span ref="zTitle">亲爱的{{ titleName }}</span>
                         </div>
                         <div ref="zSub" class="b27-z-sub">生日快乐</div>
-                        <div ref="zSign" class="b27-z-sign">· {{ zodiac.name }}：{{ zodiac.date }} ·</div>
-                        <div ref="zWish" class="b27-z-wish">{{ zodiac.wish }}</div>
+                        <div ref="zSign" class="b27-z-sign"><template v-if="!isLocked">· {{ zodiac.name }}：{{ zodiac.date }} ·</template></div>
+                        <div ref="zWish" class="b27-z-wish"><template v-if="!isLocked">{{ zodiac.wish }}</template></div>
                     </div>
                     <!-- 底部轮播条（阶段回溯）：细线 + 菱形节点，只能点击回到已到达过的阶段 -->
                     <div ref="timeline" class="b27-timeline" aria-hidden="true">
@@ -109,7 +101,10 @@
                     </div>
                 </div>
             </div>
-            <audio ref="bgm" :src="imgPath + 'bgm.ogg'" loop autoplay preload="auto"></audio>
+            <audio ref="bgm" loop preload="auto">
+                <source :src="imgPath + 'bgm.ogg'" type="audio/ogg" />
+                <source :src="imgPath + 'bgm.mp3'" type="audio/mpeg" />
+            </audio>
             <button ref="musicBtn" class="b27-music-btn off hidden" type="button" aria-label="背景音乐开关" title="背景音乐">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 9v6h4l5 4V5L8 9H4z" />
@@ -164,8 +159,9 @@ function zodiacByBirthday(md) {
     return key;
 }
 function normalizeBirthday(value) {
-    if (!value || value === "0000-00-00" || value === "1970-01-01") return "";
+    if (!value) return "";
     const raw = String(value).split(/[T ]/)[0];
+    if (raw === "0000-00-00" || raw === "1970-01-01") return "";
     const parsed = dayjs(raw);
     if (!parsed.isValid()) return "";
     const iso = parsed.format("YYYY-MM-DD");
@@ -208,6 +204,8 @@ export default {
             // 页面素材统一使用 CDN 目录（设计与开发已上传至 design/card/birthday/2027/）
             imgPath: __cdn + "design/card/birthday/2027/",
             resultFallback: false,
+            stageKey: 0,
+            today: dayjs().format("YYYY-MM-DD"),
         };
     },
     computed: {
@@ -238,7 +236,7 @@ export default {
             if (!this.birthday) return false;
             /* 以贺卡年份的生日为激活日：生日前锁定，生日当天及之后长期可查看 */
             const year = this.eventYear;
-            const today = this.simulatedDate || dayjs().format("YYYY-MM-DD");
+            const today = this.simulatedDate || this.today;
             if (!year) return today.slice(5) < this.birthday.slice(5);
             const target = dayjs(`${year}-${this.birthday.slice(5)}`);
             if (!target.isValid()) return false;
@@ -301,6 +299,11 @@ export default {
         },
     },
     watch: {
+        isLocked(locked) {
+            if (!this._disposeStage) return;
+            if (locked) this.replayStage();
+            else this.$nextTick(() => this._syncLock?.());
+        },
         cardKey: { immediate: true, handler: "loadData" },
         showStage: {
             immediate: true,
@@ -316,6 +319,9 @@ export default {
         },
     },
     mounted() {
+        this.refreshDate();
+        document.addEventListener("visibilitychange", this.refreshDate);
+        window.addEventListener("pageshow", this.refreshDate);
         if (this.showStage) {
             this.$nextTick(() => {
                 if (this.showStage) this.initStage();
@@ -323,19 +329,38 @@ export default {
         }
     },
     beforeUnmount() {
+        clearTimeout(this._dateTimer);
+        document.removeEventListener("visibilitychange", this.refreshDate);
+        window.removeEventListener("pageshow", this.refreshDate);
         this.destroyStage();
     },
     methods: {
+        refreshDate() {
+            clearTimeout(this._dateTimer);
+            const now = dayjs();
+            this.today = now.format("YYYY-MM-DD");
+            this._dateTimer = setTimeout(this.refreshDate, now.add(1, "day").startOf("day").diff(now) + 50);
+        },
+        replayStage() {
+            this.destroyStage(true);
+            this.stageKey++;
+            this.$nextTick(() => {
+                if (this.showStage) this.initStage();
+            });
+        },
         onResultImageError() {
             if (this.resultFallback) return;
             this.resultFallback = true;
+            this._disableFx?.();
         },
-        destroyStage() {
+        destroyStage(keepMusic = false) {
+            this._syncLock = null;
+            this._disableFx = null;
             const dispose = this._disposeStage;
             this._disposeStage = null;
             if (typeof dispose === "function") {
                 try {
-                    dispose();
+                    dispose(keepMusic);
                 } catch (e) {
                     /* 忽略销毁阶段异常 */
                 }
@@ -402,10 +427,13 @@ export default {
             const RESULT_MASK_URL = this.resultFallback ? "" : this.resultCard.mask;
 
             /* 生日之前锁定第 4、5 阶段（闪卡/结局）；生日当天及生日之后可正常进入 */
-            const locked = this.isLocked;
-            if (locked) {
-                for (var tll = 0; tll < tlNodes.length; tll++) tlNodes[tll].classList.toggle("locked", tll >= 3);
-            }
+            const vm = this;
+            let ensureFxAssets = null;
+            this._syncLock = () => {
+                tlNodes.forEach((node, i) => node.classList.toggle("locked", this.isLocked && i >= 3));
+                layoutCropAnchors();
+                ensureFxAssets?.();
+            };
 
             /* ---------- 生命周期工具：定时器 / 事件监听 / 帧循环 ---------- */
             let disposed = false;
@@ -451,7 +479,7 @@ export default {
                     clickTip.style.top = "";
                     chooseTip.style.top = "";
                     zTitle.style.top = "";
-                    zSub.style.top = "";
+                    zSub.style.top = Math.max(322, 200 + zTitle.offsetHeight + 12) + "px";
                     zSign.style.top = "";
                     zWish.style.top = "";
                     return;
@@ -465,13 +493,13 @@ export default {
                 var clickTop = Math.min(clickBase, timelineTop - 48 - clickH);
                 clickTip.style.top = clickTop === clickBase ? "" : clickTop + "px";
                 var chooseH = chooseTip.offsetHeight || 46;
-                var chooseBase = locked ? 1740 : 1824;
+                var chooseBase = vm.isLocked ? 1740 : 1824;
                 var chooseTop = Math.min(chooseBase, timelineTop - 48 - chooseH);
                 chooseTip.style.top = chooseTop === chooseBase ? "" : chooseTop + "px";
                 var titleBase = 132, subBase = 250;
                 var shiftDown = Math.max(0, crop + 24 - (zTop + titleBase));
                 zTitle.style.top = shiftDown > 0.5 ? (titleBase + shiftDown) + "px" : "";
-                zSub.style.top = shiftDown > 0.5 ? (subBase + shiftDown) + "px" : "";
+                zSub.style.top = (Math.max(subBase, titleBase + zTitle.offsetHeight + 12) + shiftDown) + "px";
                 var signBase = 1492, wishBase = 1560;
                 var wishH = zWish.offsetHeight || 32;
                 var wishBottomStage = zTop + wishBase + wishH;
@@ -495,7 +523,10 @@ export default {
 
             /* ---------- 自适应缩放：桌面/横屏铺满（cover）；竖屏手机按高度铺满，并切换为竖屏排版（12 张卡排成 4×3 网格） ---------- */
             var stageS = 1, stageRot = false, portrait = false, gridPos = [], gridCardW = 220;
+            let ringDirty = true;
+            let focusMaxScale = 1.85;
             function fit() {
+                ringDirty = true;
                 var vw = viewport.clientWidth, vh = viewport.clientHeight;
                 if (!vw || !vh) return;
                 portrait = vh > vw * 1.05; /* 竖屏 */
@@ -507,6 +538,11 @@ export default {
                     stageS = Math.max(vw / 3840, vh / 2160);
                 }
                 stage.style.transform = "scale(" + stageS + ")";
+                var visW = vw / stageS;
+                var visH = vh / stageS;
+                var cardW = flashScene.offsetWidth || (portrait ? 526 : 470);
+                var cardH = flashScene.offsetHeight || (portrait ? 903 : 806);
+                focusMaxScale = Math.max(1, Math.min(1.85, (visW * 0.88) / cardW, (visH * 0.86) / cardH));
                 layoutPortraitGrid();
                 layoutTimeline();
                 layoutCropAnchors();
@@ -518,6 +554,7 @@ export default {
                 resizeObserver.observe(viewport);
             }
             fit();
+            this._syncLock();
             /* 竖屏排版：12 张卡排成 4×3 网格（水平居中、适配竖屏可视宽度） */
             function layoutPortraitGrid() {
                 if (!cards || !cards.length) return;
@@ -793,7 +830,9 @@ export default {
                     if (disposed) return;
                     introWrap.style.opacity = "1";
                 });
+                const generation = stageGen;
                 setT(function () {
+                    if (state !== 0.5 || generation !== stageGen) return;
                     clickTip.style.transition = "opacity .6s";
                     clickTip.style.opacity = "1";
                 }, 700);
@@ -1283,6 +1322,12 @@ export default {
             }
 
             /* ---------- 阶段5：正面卡从屏幕底部旋转上升到位 ---------- */
+            // 显式同步正反面，避免 WebKit 把背面合成到正面上方。
+            function rotateFlash(ry, rx) {
+                const back = Math.cos(ry * DEG) * Math.cos(rx * DEG) < 0;
+                flashInner.classList.toggle("is-back", back);
+                flashInner.style.transform = "rotateY(" + ry.toFixed(2) + "deg) rotateX(" + rx.toFixed(2) + "deg)";
+            }
             function beginFlash(now) {
                 flashState = 1;
                 flashT0 = now;
@@ -1291,7 +1336,7 @@ export default {
                 flashScene.classList.add("show");
                 flashScene.style.opacity = "1";
                 flashScene.style.transform = "translate3d(0,1650px,0) scale(.78)";
-                flashInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+                rotateFlash(0, 0);
             }
             function updateFlash(now) {
                 if (flashState !== 1) return;
@@ -1300,12 +1345,12 @@ export default {
                 var back = 1 + .05 * Math.sin(Math.PI * p);
                 flashScene.style.transform = "translate3d(0," + (1650 * (1 - e)).toFixed(1) + "px,0) scale(" + ((.78 + .22 * e) * back).toFixed(4) + ")";
                 var ry = -720 * (1 - e);
-                flashInner.style.transform = "rotateY(" + ry.toFixed(2) + "deg)";
+                rotateFlash(ry, 0);
                 updateFoil(ry, 0, now);
                 if (p >= 1) {
                     flashState = 2;
                     flashScene.style.transform = "translate3d(0,0,0) scale(1)";
-                    flashInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+                    rotateFlash(0, 0);
                     cRY = tRY = cRX = tRX = 0;
                     startBirthdayFly();
                 }
@@ -1429,6 +1474,28 @@ export default {
                     g.fillStyle = gr; g.fillRect(0, 0, W, H);
                 });
             }
+            this._disableFx = () => {
+                FXC.ready = FXC.readyUV = false;
+                flashFront.querySelectorAll("canvas").forEach((canvas) => {
+                    canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+                });
+            };
+            // JPEG 没有透明通道。只在加载时转换，避免依赖 Canvas 对 SVG 滤镜的支持。
+            function alphaMask(image, inverse = false) {
+                const canvas = document.createElement("canvas");
+                canvas.width = FXC.W;
+                canvas.height = FXC.H;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = pixels.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    const gray = Math.round((data[i] + data[i + 1] + data[i + 2]) / 3);
+                    data[i + 3] = inverse ? 255 - gray : gray;
+                }
+                ctx.putImageData(pixels, 0, 0);
+                return canvas;
+            }
             function fxLoadMask(url) {
                 if (!url || !FXC.gold) return;
                 FXC.maskUrl = url; FXC.ready = false;
@@ -1436,20 +1503,12 @@ export default {
                 im.crossOrigin = "anonymous";
                 im.onload = function () {
                     if (disposed) return;
-                    var w = FXC.W, h = FXC.H;
-                    var wa = document.createElement("canvas"); wa.width = w; wa.height = h;
-                    var ba = document.createElement("canvas"); ba.width = w; ba.height = h;
+                    if (vm.resultFallback) return;
                     try {
-                        var g = wa.getContext("2d");
-                        g.filter = "url(#b27FxLumW)";
-                        g.drawImage(im, 0, 0, w, h);
-                        g.filter = "none";
-                        g = ba.getContext("2d");
-                        g.filter = "url(#b27FxLumB)";
-                        g.drawImage(im, 0, 0, w, h);
-                        g.filter = "none";
-                    } catch (e) {}
-                    FXC.whiteA = wa; FXC.blackA = ba; FXC.ready = true; FXC.lastKey = "";
+                        FXC.whiteA = alphaMask(im);
+                        FXC.blackA = alphaMask(im, true);
+                    } catch (e) { return; }
+                    FXC.ready = true; FXC.lastKey = "";
                     fxStatic();
                     var pd = FXC.pending || { px: 50, py: 50, hx: 50, hy: 50, now: performance.now() };
                     fxRender(pd.px, pd.py, pd.hx, pd.hy, 0, 0, pd.now);
@@ -1487,15 +1546,9 @@ export default {
                 im.crossOrigin = "anonymous";
                 im.onload = function () {
                     if (disposed) return;
-                    var w = FXC.W, h = FXC.H;
-                    var ua = document.createElement("canvas"); ua.width = w; ua.height = h;
-                    try {
-                        var g = ua.getContext("2d");
-                        g.filter = "url(#b27FxLumW)";
-                        g.drawImage(im, 0, 0, w, h);
-                        g.filter = "none";
-                    } catch (e) {}
-                    FXC.uvA = ua; FXC.readyUV = true; FXC.lastKey = "";
+                    if (vm.resultFallback) return;
+                    try { FXC.uvA = alphaMask(im); } catch (e) { return; }
+                    FXC.readyUV = true; FXC.lastKey = "";
                     if (FXC.ready) { var pd = FXC.pending || { px: 50, py: 50, hx: 50, hy: 50, now: 0 }; fxRender(pd.px, pd.py, pd.hx, pd.hy, 0, 0, pd.now); }
                 };
                 im.onerror = function () { FXC.readyUV = false; };
@@ -1514,8 +1567,14 @@ export default {
                 };
                 im.src = "data:image/svg+xml," + encodeURIComponent(svg);
             })();
-            if (RESULT_MASK_URL) fxLoadMask(RESULT_MASK_URL);
-            fxLoadUV();
+            let fxAssetsLoaded = false;
+            ensureFxAssets = () => {
+                if (fxAssetsLoaded || vm.isLocked || vm.resultFallback || !RESULT_MASK_URL) return;
+                fxAssetsLoaded = true;
+                fxLoadMask(RESULT_MASK_URL);
+                fxLoadUV();
+            };
+            ensureFxAssets();
 
             /* 结局聚焦：点击结果牌切换 放大 / 还原 */
             flashScene.addEventListener("click", function () {
@@ -1573,7 +1632,7 @@ export default {
 
             function startDraw(pick) {
                 if (state !== 1) return;
-                if (locked) {
+                if (vm.isLocked) {
                     var lockedCard = cards[pick];
                     if (lockedCard) { lockedCard.flipStart = performance.now(); lockedCard.flipDur = 760; }
                     chooseTip.style.opacity = "1";
@@ -1709,6 +1768,7 @@ export default {
             addWin("pointerdown", enableGyro);
             addWin("touchstart", enableGyro, { passive: true });
             addWin("touchstart", function (ev) {
+                if (!viewport.contains(ev.target) || timelineEl?.contains(ev.target)) return;
                 usingTouch = true;
                 if (state === 3 && ev.touches && ev.touches.length === 1) {
                     swipeHold = true; swipeMoved = 0;
@@ -1744,42 +1804,49 @@ export default {
             addWin("touchcancel", endTouchDrag, { passive: true });
 
             /* ---------- 背景音乐：首次点击后自动播放（绕过自动播放限制），带淡入与开关 ---------- */
-            var bgmOn = false, bgmStarted = false, bgmVol = 0, BGM_TARGET = .55;
+            var bgmVol = bgm?.paused ? 0 : bgm?.volume, BGM_TARGET = .55;
             if (bgm) {
-                bgm.addEventListener("canplaythrough", function () {
-                    if (disposed) return;
-                    musicBtn.classList.remove("hidden");
-                });
-                bgm.addEventListener("error", function () { musicBtn.classList.add("hidden"); });
-                var tryStartBgm = function () {
-                    if (disposed || bgmStarted) return;
-                    var p = bgm.play();
-                    if (!p || !p.then) { bgmStarted = true; bgmOn = true; return; }
-                    p.then(function () {
-                        if (disposed) return;
-                        bgmStarted = true; bgmOn = true;
-                        bgm.volume = 0;
-                        musicBtn.classList.remove("hidden");
-                        musicBtn.classList.remove("off");
-                    }).catch(function () {});
+                const isBgmUnavailable = () => !!bgm.error || bgm.networkState === 3 || bgm.dataset.failed === "1";
+                const syncMusic = () => {
+                    musicBtn.classList.toggle("hidden", isBgmUnavailable());
+                    musicBtn.classList.toggle("off", bgm.paused);
+                    musicBtn.setAttribute("aria-pressed", String(!bgm.paused));
                 };
+                const playMusic = () => {
+                    if (!bgmVol) bgm.volume = 0;
+                    bgm.play()?.catch(syncMusic);
+                };
+                const tryStartBgm = (event) => {
+                    if (isBgmUnavailable() || bgm.dataset.started || musicBtn.contains(event?.target)) return;
+                    playMusic();
+                };
+                bgm.oncanplay = () => {
+                    delete bgm.dataset.failed;
+                    syncMusic();
+                };
+                bgm.onplaying = () => {
+                    delete bgm.dataset.failed;
+                    bgm.dataset.started = "1";
+                    syncMusic();
+                };
+                bgm.onpause = bgm.onerror = syncMusic;
+                const lastSource = bgm.querySelector("source:last-of-type");
+                if (lastSource) {
+                    lastSource.onerror = () => {
+                        bgm.dataset.failed = "1";
+                        syncMusic();
+                    };
+                }
+                musicBtn.onclick = (event) => {
+                    event.stopPropagation();
+                    bgm.dataset.started = "1";
+                    if (bgm.paused) playMusic();
+                    else bgm.pause();
+                };
+                syncMusic();
                 addWin("pointerdown", tryStartBgm);
                 addWin("keydown", tryStartBgm);
-                addWin("load", tryStartBgm);
                 tryStartBgm();
-                musicBtn.addEventListener("click", function (e) {
-                    e.stopPropagation();
-                    if (!bgmStarted) { tryStartBgm(); return; }
-                    if (bgmOn) {
-                        bgm.pause();
-                        bgmOn = false;
-                        musicBtn.classList.add("off");
-                    } else {
-                        bgm.play();
-                        bgmOn = true;
-                        musicBtn.classList.remove("off");
-                    }
-                });
             }
 
             /* ---------- 阶段3：卡牌1 从底部飞入 -> 缓慢空中悬浮 + 鼠标轻微干扰，涟漪跟随牌底 ---------- */
@@ -1837,7 +1904,7 @@ export default {
                 if (disposed) return;
                 var dt = Math.min(50, now - lastNow);
                 lastNow = now;
-                if (bgm && bgmStarted && bgmOn) {
+                if (bgm && !bgm.paused) {
                     bgmVol += (BGM_TARGET - bgmVol) * Math.min(1, dt / 180);
                     bgm.volume = Math.max(0, Math.min(1, bgmVol));
                 }
@@ -1869,7 +1936,10 @@ export default {
                 }
                 finaleK += ((state === 3 ? 1 : 0) - finaleK) * Math.min(1, dt / 450);
                 /* 移动端结局稳定后冻结背景围圆卡，避免持续合成 12 张 3D 卡牌 */
-                if (!(mobile && state === 3 && finaleK > 0.995)) updateRing(now, dt);
+                if (ringDirty || !(mobile && state === 3 && finaleK > 0.995)) {
+                    updateRing(now, dt);
+                    ringDirty = false;
+                }
                 updateIntro(now, dt);
                 try { updateSweep(now); } catch (e4) { if (sweeping) finishSweep(); }
                 updateFlyer(now);
@@ -1909,9 +1979,9 @@ export default {
                     foilFrameAt = now;
                 }
                 if (state === 3) {
-                    flashInner.style.transform = "rotateY(" + (cRY + flipCur).toFixed(2) + "deg) rotateX(" + cRX.toFixed(2) + "deg)";
+                    rotateFlash(cRY + flipCur, cRX);
                     focusCur += (focusOn - focusCur) * Math.min(1, dt / 110);
-                    flashScene.style.transform = "translate3d(0,0,0) scale(" + (1 + .85 * focusCur).toFixed(4) + ")";
+                    flashScene.style.transform = "translate3d(0,0,0) scale(" + (1 + (focusMaxScale - 1) * focusCur).toFixed(4) + ")";
                     var mag = Math.min(1, Math.abs(cRY) / 45 + Math.abs(cRX) / 22);
                     var gx = 50 - cRY * .62;
                     var gy = 30 - cRX * 1.15;
@@ -1931,7 +2001,7 @@ export default {
                     tlNodes[idx].addEventListener("click", function (ev) {
                         ev.stopPropagation();
                         if (idx > tlStep) return;
-                        if (locked && idx >= 3) return;
+                        if (vm.isLocked && idx >= 3) return;
                         jumpStage(idx);
                     });
                 })(tli);
@@ -1939,8 +2009,8 @@ export default {
             /* 跳转到第 n 个阶段（0 开场 / 1 请点击卡牌 / 2 选择卡牌 / 3 闪卡 / 4 结局） */
             function jumpStage(n) {
                 if (n > tlStep) return;
-                if (locked && n >= 3) return;
-                if (n === 0) { location.reload(); return; }
+                if (vm.isLocked && n >= 3) return;
+                if (n === 0) { vm.replayStage(); return; }
                 stageGen++;
                 var now = performance.now();
                 sweeping = false;
@@ -1962,7 +2032,7 @@ export default {
                 flashScene.style.transition = "";
                 flashScene.style.opacity = "";
                 flashScene.style.transform = "";
-                flashInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+                rotateFlash(0, 0);
                 stage.classList.remove("focus");
                 focusOn = 0; focusCur = 0;
                 flipCur = 0; flipTarget = 0; cRY = tRY = 0; cRX = tRX = 0;
@@ -2033,7 +2103,7 @@ export default {
                     flashScene.classList.add("show");
                     flashScene.style.opacity = "1";
                     flashScene.style.transform = "translate3d(0,0,0) scale(1)";
-                    flashInner.style.transform = "rotateY(0deg) rotateX(0deg)";
+                    rotateFlash(0, 0);
                     if (n === 4) {
                         flashScene.classList.add("focusable");
                         zodiacText.style.transition = "opacity .4s ease";
@@ -2049,7 +2119,7 @@ export default {
             layoutCropAnchors();
 
             /* ---------- 卸载清理 ---------- */
-            this._disposeStage = function () {
+            this._disposeStage = function (keepMusic) {
                 disposed = true;
                 if (rafId) cancelAnimationFrame(rafId);
                 timers.forEach(function (id) { clearTimeout(id); });
@@ -2061,7 +2131,7 @@ export default {
                     resizeObserver.disconnect();
                     resizeObserver = null;
                 }
-                try { if (bgm) bgm.pause(); } catch (e) {}
+                if (bgm && !keepMusic) bgm.pause();
             };
         },
 
@@ -2099,14 +2169,15 @@ export default {
                 ]);
                 if (key !== this.cardKey) return;
                 const detail = detailRes?.data?.data;
-                if (!detail || !isCardOwnedBy(detail, uid)) {
+                const preview = process.env.NODE_ENV === "development" && !hasCardIdentity;
+                if (!detail || !isCardOwnedBy(detail, uid) || (!preview && detail.skin && detail.skin !== "default2027")) {
                     this.errorKey = "card.common.notFound";
                     return;
                 }
                 this.data = detail;
                 this.profile = profileRes?.data?.data || {};
                 this.accountProfile = accountRes?.data?.data || {};
-                if (!this.birthday) this.errorKey = "card.common.loadFailed";
+                if (!this.birthday) this.errorKey = accountRes ? "card.birthday.missingDate" : "card.common.loadFailed";
             } catch (error) {
                 if (key !== this.cardKey) return;
                 const status = error?.data?.code || error?.response?.status || error?.status || error?.code;

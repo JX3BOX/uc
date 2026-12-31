@@ -6,7 +6,7 @@
 
 ## 已上传到 CDN 的素材
 
-- 背景、音乐、提示图、鼠标指针、Logo、生日文字、结局文字素材：`bg.jpg`、`bgm.ogg`、`birthday.png`、`happy.png`、`open-text.png`、`click-tip.png`、`choose-tip.png`、`cursor.png`、`jx3box_logo.svg`
+- 背景、音乐、提示图、鼠标指针、Logo、生日文字、结局文字素材：`bg.jpg`、`bgm.ogg`（iOS 回退需补充上传 `bgm.mp3`）、`birthday.png`、`happy.png`、`open-text.png`、`click-tip.png`、`choose-tip.png`、`cursor.png`、`jx3box_logo.svg`
 - 星座 Logo：`logo/01_capricorn.png` ~ `logo/12_sagittarius.png`
 - 结果牌：`result/01.jpg`、`result/01_a.jpg`（摩羯座）、`result/02.jpg`、`result/02_a.jpg`（水瓶座）、`result/card_b.jpg`、`result/uv.jpg`
 
@@ -42,4 +42,4 @@
 
 开发/预览环境额外支持隐藏参数 `__preview_date=YYYY-MM-DD`（月、日可不补零，如 `2027-1-2` 会自动规范为 `2027-01-02`）模拟当天日期，用于提前验证贺卡年份的生日解锁逻辑（例如 `&__preview_date=2027-01-01`）；生产构建会忽略该参数。
 
-生日之前（系统日期早于贺卡年份对应的生日）锁定闪卡/结局阶段并显示“请侠士生日当天再来试试吧~”；生日当天及生日之后可正常进入闪卡/结局。贺卡年份优先取自 URL 的 `skin`，其次取 `data.skin`（如 `default2027` 对应 2027 年生日；即使记录里的 skin 是旧年份，也按当前打开的卡片版本判断）。
+生日之前（系统日期早于贺卡年份对应的生日）锁定闪卡/结局阶段并显示“请侠士生日当天再来试试吧~”；生日当天及生日之后可正常进入闪卡/结局。线上及带 `uid` / `id` 访问时，若接口返回了非 `default2027` 的 `data.skin` 会按 `notFound` 拦截；仅本地开发无参预览允许借用旧记录预览 2027 贺卡。
