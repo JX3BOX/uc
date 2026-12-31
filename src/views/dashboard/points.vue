@@ -236,6 +236,9 @@ export default {
                 });
         },
         getPostLink(item) {
+            if (item.post_type === "show" && item.sub_action_type === "show_featured") {
+                return /^[1-9]\d*$/.test(item.article_id) ? `/exterior/?show=${item.article_id}` : "";
+            }
             return getLink(item.post_type, item.article_id);
         },
         formatType: function (row) {

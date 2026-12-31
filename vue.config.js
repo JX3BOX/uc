@@ -103,7 +103,7 @@ module.exports = {
 
     //⚛️ Proxy ~
     devServer: {
-        host: "localhost",
+        host: "0.0.0.0",
         historyApiFallback: buildHistoryFallback(),
         // 与 @jx3box/jx3box-common/js/api.js 对齐：
         // 本地开发开启 `VUE_APP_PROXY_ENABLE=1` 后，会把请求 baseURL 切到 `${VUE_APP_PROXY_PREFIX}/${serviceKey}`
