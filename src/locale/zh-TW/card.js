@@ -11,6 +11,7 @@ export default {
         retry: "重試",
     },
     birthday: {
+        missingDate: "找不到有效生日，請在個人資料中設定生日後重試",
         wish: "祝{name}俠士",
         turnKnob: "點擊旋鈕開啟",
         clickToOpen: "點擊開啟",

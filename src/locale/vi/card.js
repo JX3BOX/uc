@@ -11,6 +11,7 @@ export default {
         retry: "Thử lại",
     },
     birthday: {
+        missingDate: "Không tìm thấy ngày sinh hợp lệ. Hãy đặt ngày sinh trong hồ sơ và thử lại.",
         wish: "Chúc {name} sinh nhật vui vẻ",
         turnKnob: "Xoay núm để bắt đầu",
         clickToOpen: "Nhấp để mở",

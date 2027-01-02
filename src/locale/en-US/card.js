@@ -11,6 +11,7 @@ export default {
         retry: "Retry",
     },
     birthday: {
+        missingDate: "No valid birthday found. Set your birthday in your profile and try again.",
         wish: "Best wishes to {name}",
         turnKnob: "Turn the knob to start",
         clickToOpen: "Click to open",
